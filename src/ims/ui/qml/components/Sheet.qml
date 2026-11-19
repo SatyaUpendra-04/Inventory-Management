@@ -24,7 +24,7 @@ Popup {
 
     Overlay.modal: Rectangle {
         color: Theme.colors.overlay
-        Behavior on opacity { NumberAnimation { duration: Theme.motion.standard } }
+        Behavior on opacity { NumberAnimation { duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing } }
     }
 
     enter: Transition {
@@ -36,7 +36,7 @@ Popup {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theme.motion.easing
         }
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.standard }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
     }
     exit: Transition {
         NumberAnimation {
@@ -45,7 +45,7 @@ Popup {
             duration: Theme.motion.standard
             easing.type: Easing.InCubic
         }
-        NumberAnimation { property: "opacity"; to: 0; duration: Theme.motion.standard }
+        NumberAnimation { property: "opacity"; to: 0; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
     }
 
     background: Item {

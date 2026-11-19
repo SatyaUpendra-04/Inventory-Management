@@ -154,7 +154,7 @@ The local adapter **must behave like the stricter backend (SharePoint)** from Sp
 **Done when:** every battery and survey instrument has a complete, accurate lifecycle record.
 **Result:** Batteries page and sheet with cycle ledger, checks (health, resistance, imbalance, swelling, damage, storage charge), editable limits, automatic grounding at limits and no reset path; GNSS calibration and verification records that file certificates and ground on failure; alert centre behind the toolbar bell; return to service refused while anything grounds an item (ADR-0010). Migration 0007. 532 tests, 89% coverage; domain 99%; zero QML warnings.
 
-### Sprint 9 — Stats, reports & forecasting
+### Sprint 9 — Stats, reports & forecasting ✅ (done 2026-11-12)
 - Pilot stats: hours by month/fiscal year, sorties, drone models, certificate status
 - Surveyor stats: projects, area surveyed, fix rates
 - Project stats: equipment used, hours, area, images, quality, GCP banners consumed
@@ -164,6 +164,11 @@ The local adapter **must behave like the stricter backend (SharePoint)** from Sp
 - Excel and PDF exports
 
 **Done when:** management reports come from the app, not spreadsheets.
+**Result:**
+- Dashboard with availability, utilisation, grounded items, alerts, 12-month flight hours, fleet mix, top risks, upcoming bookings and GCP days left.
+- Financial-year reports for pilots, surveyors and projects; GCP forecast per store; predictive maintenance (due in ~N days from the 60-day usage rate, battery health trend, explainable risk score).
+- Excel and PDF exports identical to the screen; images per flight (migration 0008); ADR-0011.
+- 563 tests, 89% coverage; domain 99%; zero QML warnings, now actually checked.
 
 ### Sprint 10 — Backend integration & release (final)
 The plan is chosen by IT's answer before Sprint 10 starts.
@@ -234,6 +239,6 @@ The plan is chosen by IT's answer before Sprint 10 starts.
 | 6 | 2 | Reservations ✅ |
 | 7 | 2 | Airworthiness & maintenance ✅ |
 | 8 | 2 | Battery lifecycle & survey equipment ✅ |
-| 9 | 2 | Stats, reports, forecasting |
+| 9 | 2 | Stats, reports, forecasting ✅ |
 | 10 | 2 (+2 buffer) | Backend integration & release |
 | **Total** | **~21–23 weeks** | |

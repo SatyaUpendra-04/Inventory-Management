@@ -251,3 +251,23 @@ class TestStocktake:
             app.stock.stocktake(app.ctx(app.admin), GCP, {fleet.store: -1})
         with pytest.raises(PermissionDenied):
             app.stock.stocktake(app.ctx(app.pilot), GCP, {fleet.store: 1})
+
+
+class TestReservationsOutliveNoProject:
+    """A project cannot close or vanish while its bookings still hold equipment."""
+
+    def test_close_or_remove_needs_reservations_cancelled_first(
+        self, app: App, fleet: Fleet
+    ) -> None:
+        from ims.domain.operations.project import ProjectStatus
+
+        other = second_project(app, fleet)
+        rid = ask(app, fleet, who=app.admin, project=other)
+        with pytest.raises(RuleViolation, match="still has 1 reservation"):
+            app.projects.set_status(app.ctx(app.admin), other, 1, ProjectStatus.CANCELLED)
+        with pytest.raises(RuleViolation, match="Cancel it on the Reservations page"):
+            app.projects.remove(app.ctx(app.admin), other, 1)
+        version = app.reservations.get(app.actor(app.admin), rid).version
+        app.reservations.cancel(app.ctx(app.admin), rid, version, "Job called off")
+        assert booked(app, fleet.drone) == []
+        app.projects.set_status(app.ctx(app.admin), other, 1, ProjectStatus.CANCELLED)

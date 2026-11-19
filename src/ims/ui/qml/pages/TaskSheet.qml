@@ -28,7 +28,8 @@ Sheet {
         Maintenance.clearError()
         name.text = t.name; hours.text = t.everyHours; cycles.text = t.everyCycles
         landings.text = t.everyLandings; days.text = t.everyDays
-        tolHours.text = t.toleranceHours; tolDays.text = t.toleranceDays
+        tolHours.text = t.toleranceHours; tolCycles.text = t.toleranceCycles
+        tolLandings.text = t.toleranceLandings; tolDays.text = t.toleranceDays
         instructions.text = t.instructions; lifeLimit.checked = t.lifeLimit; active.checked = t.active
         open()
     }
@@ -36,7 +37,8 @@ Sheet {
         return {
             itemTypeId: itemType.currentValue || "", name: name.text, everyHours: hours.text,
             everyCycles: cycles.text, everyLandings: landings.text, everyDays: lifeLimit.checked ? "" : days.text,
-            toleranceHours: lifeLimit.checked ? "" : tolHours.text, toleranceDays: lifeLimit.checked ? "" : tolDays.text,
+            toleranceHours: lifeLimit.checked ? "" : tolHours.text, toleranceCycles: lifeLimit.checked ? "" : tolCycles.text,
+            toleranceLandings: lifeLimit.checked ? "" : tolLandings.text, toleranceDays: lifeLimit.checked ? "" : tolDays.text,
             lifeLimit: lifeLimit.checked, instructions: instructions.text, active: active.checked
         }
     }
@@ -65,11 +67,16 @@ Sheet {
             AppTextField { id: landings; width: 130; label: qsTr("Landings") }
             AppTextField { id: days; visible: !lifeLimit.checked; width: 130; label: qsTr("Days") }
         }
+        Txt { visible: !lifeLimit.checked; width: parent.width; wrapMode: Text.WordWrap; muted: true; variant: "caption"
+              text: qsTr("Tolerance (optional): how far past the interval the item may still be used before it is grounded.") }
         Row {
             visible: !lifeLimit.checked
             spacing: Theme.space.md
-            AppTextField { id: tolHours; width: 170; label: qsTr("Tolerance, hours") }
-            AppTextField { id: tolDays; width: 170; label: qsTr("Tolerance, days") }
+            // Each tolerance sits under the interval it extends.
+            AppTextField { id: tolHours; width: 130; label: qsTr("± hours") }
+            AppTextField { id: tolCycles; width: 130; label: qsTr("± cycles") }
+            AppTextField { id: tolLandings; width: 130; label: qsTr("± landings") }
+            AppTextField { id: tolDays; width: 130; label: qsTr("± days") }
         }
         AppTextField { id: instructions; width: parent.width; label: qsTr("Instructions (optional)") }
         AppCheckBox { id: active; visible: !sheet.isNew; text: qsTr("Active (part of the programme)") }

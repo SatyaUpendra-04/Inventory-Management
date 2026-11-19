@@ -191,8 +191,8 @@ Sheet {
                     Txt {
                         variant: "bodyStrong"
                         text: (sheet.r.blockers || []).length
-                              ? qsTr("%n thing(s) stop this deployment", "", sheet.r.blockers.length)
-                              : sheet.r.ready ? qsTr("Ready: %n item(s) can go out", "", sheet.r.items || 0)
+                              ? (sheet.r.blockers.length === 1 ? qsTr("1 thing stops this deployment") : qsTr("%1 things stop this deployment").arg(sheet.r.blockers.length))
+                              : sheet.r.ready ? ((sheet.r.items || 0) === 1 ? qsTr("Ready: 1 item can go out") : qsTr("Ready: %1 items can go out").arg((sheet.r.items || 0)))
                                               : qsTr("Choose equipment and crew")
                     }
                 }

@@ -11,11 +11,13 @@ from ims.application.batteries import BatteryService
 from ims.application.calibration import CalibrationService
 from ims.application.catalogue import CatalogueService
 from ims.application.deployments import DeploymentService
+from ims.application.equipment_import import EquipmentImportService
 from ims.application.field_logs import FieldLogService
 from ims.application.kits import KitService
 from ims.application.maintenance import MaintenanceService
 from ims.application.projects import ProjectService
 from ims.application.registry import RegistryService
+from ims.application.reports import ReportService
 from ims.application.reservations import ReservationService
 from ims.application.sites import SiteService
 from ims.application.stock import StockService
@@ -41,4 +43,6 @@ class Services:
     batteries: BatteryService
     calibration: CalibrationService
     alerts: AlertService
+    reports: ReportService
+    equipment_import: EquipmentImportService
     clock: Clock

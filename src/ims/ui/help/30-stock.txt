@@ -1,0 +1,44 @@
+id: stock
+title: GCP banner stock
+group: Stock
+order: 30
+pages: stock
+summary: Banners on hand, booked and free at each store; deliveries, write-offs, counts, reorder levels and stocktakes.
+keywords: GCP, banner, ground control point, stock, store, receive, delivery, write off, lost, damaged, count, stocktake, reorder, low stock, booked, free, on hand
+next: people
+---
+**GCP banners** are counted, not tagged one by one. The **GCP stock** page shows, for every store:
+
+- **On hand**: banners physically in the store.
+- **Booked**: held by approved reservations.
+- **Free**: on hand minus booked; what is really available.
+- **Reorder level** and **Status**: `Reorder` appears when the store is at or below its level (counting bookings).
+
+Below the table, **Recent movements** lists every delivery, issue, return, write-off and count.
+
+## How banners move by themselves
+
+- **Check-out** takes banners out of the chosen store and puts them against the project.
+- **Return** puts the banners brought back into the chosen store; the rest are recorded as **used or left on site**.
+
+You never need to adjust stock by hand for a normal job.
+
+## Store actions (administrators)
+
+Each action opens a short sheet: choose the **Site**, type the number, and press `Save`.
+
+- `Receive`: a delivery arrived. Type the **Quantity received** and the **Supplier or delivery note**.
+- `Write off`: banners lost or damaged **while in store**. Type the **Quantity** and a **Reason** (required).
+- `Stock count`: you counted one store. Type the **Quantity counted**; any difference from the records is adjusted and logged.
+- `Reorder level`: get an alert when this store has this many banners or fewer.
+
+## Stocktake: count every store at once
+
+1. Press `Stocktake`.
+2. Type what you **Counted** in each store. Leave a store blank to skip it.
+3. Add a note (for example "Quarter-end count") and press `Record stocktake`.
+4. The **variance report** shows for each store the **Records**, what you **Counted** and the **Difference**. The records now match your count, and each difference is logged as an adjustment. Press `Done`.
+
+> tip: To see when you will run out, open **Reports**, then `GCP banner forecast`. See [Reports](help:reports).
+
+=> go:stock Open GCP stock

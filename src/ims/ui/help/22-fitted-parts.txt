@@ -1,0 +1,29 @@
+id: fitted-parts
+title: Fitted parts and firmware
+group: Fleet and maintenance
+order: 22
+roles: admin
+pages: equipment
+summary: Record which motors, propellers, antennas and cameras are on each drone, so their hours count too.
+keywords: parts, fitted, fit part, motor, propeller, camera, payload, antenna, gear, component, swap, replace part, firmware, version
+next: kits
+---
+A drone is made of parts that wear out at their own pace: motors, propellers, landing gear, antennas, cameras. If you register these parts and **fit** them to an airframe, every flight logged on the drone also counts on each fitted part, and their own maintenance and life limits work.
+
+## Fit a part
+
+1. Register the part first (Equipment, `Register asset`, for example **Motor**).
+2. Open the **drone airframe** and scroll to **Fitted parts**.
+3. Choose the part from the list of loose parts, type its **Position** (for example "Motor 1"), and press `Fit part`.
+
+## Swap or remove a part
+
+Press `Remove from airframe` on the part's line. It becomes a loose part again, with all its hours kept. Fit the replacement the same way as above.
+
+> warning: If a fitted part is grounded (for example a propeller at its life limit), the **whole drone cannot go out** until that part is replaced.
+
+## Firmware
+
+At the bottom of the item sheet, record each firmware update: the **Version** (for example v04.02.0100), the date **Installed on** and a note. This is useful when the manufacturer recalls a version.
+
+=> go:equipment Open Equipment

@@ -1,0 +1,53 @@
+id: alerts
+title: Alerts: what each one means and what to do
+group: Answers
+order: 60
+summary: The bell in the toolbar collects everything that needs attention. Here is what to do about each kind.
+keywords: alert, alerts, bell, notification, warning, urgent, red, amber, attention, overdue, expiring, expired, reorder, waiting for approval
+next: search
+---
+The **bell** in the toolbar shows how many things need attention. A **red** number means at least one needs action now. Click the bell to open the list, grouped by area, most urgent first. Each line has a coloured bar: **red** for urgent, **amber** for soon, **blue** for information.
+
+**Click an alert to go straight to the item it is about.** The bell refreshes by itself shortly after anything is saved.
+
+You only see the alerts you can act on. For example, pilots do not see requests waiting for an administrator's approval.
+
+## What each kind means
+
+### Maintenance
+
+- **Overdue**: the item is grounded. Open a work order and do the task. See [Work orders](help:work-orders).
+- **Due, inside its tolerance**: do it now, before it becomes overdue and grounds the item.
+- **Due soon**: plan it in.
+
+### Defects
+
+- **Grounding defect**: the item cannot be used until it is fixed and signed off.
+- **Waiting for assessment**: an administrator must decide: ground, defer or not a defect. See [Defects](help:defects).
+- **Deferral ran out**: the limitation's fix-by date has passed; the item is grounded.
+
+### Batteries
+
+Cycle limit reached, health below the limit, swelling or damage (grounded); near the cycle limit; storage charge due. See [Batteries](help:batteries).
+
+### Calibration
+
+A receiver's last calibration or verification **failed** (grounded). Record a passing calibration. See [Calibration](help:calibration).
+
+### Documents
+
+A drone's UIN or insurance, or a receiver's calibration certificate, is **missing**, **expired** (cannot go out) or **expiring** within 30 days. Add the new document. See [Documents](help:documents).
+
+### Pilot certificates
+
+A DGCA certificate **expires** within 60 days, or has **expired**. The pilot cannot fly on a check-out once it has expired. The pilot renews it; an administrator enters the new date in **People**.
+
+### GCP stock
+
+A store is **at or below its reorder level**. Order more and record the delivery with `Receive`. See [GCP banner stock](help:stock).
+
+### Reservations
+
+Requests are **waiting for approval** (administrators only). Open **Reservations** and approve or reject them.
+
+=> help:troubleshooting Something is blocked? Read the answers

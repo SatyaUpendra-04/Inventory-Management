@@ -56,7 +56,7 @@ ComboBox {
         x: control.width - width - Theme.space.sm
         anchors.verticalCenter: parent.verticalCenter
         rotation: control.popup.visible ? 180 : 0
-        Behavior on rotation { NumberAnimation { duration: Theme.motion.standard; easing.type: Easing.OutCubic } }
+        Behavior on rotation { NumberAnimation { duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing } }
     }
 
     contentItem: Txt {
@@ -80,12 +80,12 @@ ComboBox {
         transformOrigin: Item.Top
 
         enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.micro }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.micro; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
             NumberAnimation { property: "scale"; from: Theme.reducedMotion ? 1 : 0.96; to: 1
-                              duration: Theme.motion.standard; easing.type: Easing.OutCubic }
+                              duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
         }
         exit: Transition {
-            NumberAnimation { property: "opacity"; to: 0; duration: Theme.motion.micro }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.motion.micro; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
         }
 
         contentItem: ListView {

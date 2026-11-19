@@ -151,4 +151,7 @@ Item {
         id: projectSheet
         onEditRequested: function (detail) { formSheet.openEdit(detail) }
     }
+
+    // Opened from search, an alert or a help link: show that item.
+    OpenTarget { key: "projects"; onOpen: function (id) { projectSheet.show(id) } }
 }

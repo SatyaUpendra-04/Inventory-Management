@@ -1,0 +1,50 @@
+id: getting-around
+title: Finding your way around
+group: Getting started
+order: 2
+summary: The sidebar, the toolbar, search, alerts, the window buttons and keyboard shortcuts.
+keywords: navigate, sidebar, menu, toolbar, search, find, shortcut, keyboard, window, maximise, full screen, F1, F11, theme, dark
+next: sign-in
+---
+The app has the same layout on every page: the **sidebar** on the left, the **toolbar** across the top, and the page itself in the middle.
+
+## The sidebar (left)
+
+The sidebar lists the pages you can use, in groups: **Overview**, **Operations**, **Fleet**, **Organisation** and **System**. Click a name to open that page. The page you are on is highlighted.
+
+You only see the pages your role allows. Pilots and surveyors, for example, do not see **People** or **Reports**.
+
+At the bottom of the sidebar is your name and picture. Click it to open **My profile** or to **Sign out**.
+
+## The toolbar (top)
+
+- **Page title**: tells you where you are, with a one-line description underneath.
+- **Search box**: type a tag, serial number, project code, name, site or a question such as "return drone". Results appear as you type; click one (or press **Enter** for the first) to open it. See [Searching](help:search).
+- **Bell**: your alerts. A red number means something needs action now. See [Alerts](help:alerts).
+- **Question mark**: opens this help at the article for the page you are on.
+- **Sun / moon**: switches between light and dark.
+
+## Sheets: the panels that slide down
+
+When you open an item, create something or record something, a **sheet** slides down from the top of the window. Fill it in and press the main button at the bottom right (for example `Save` or `Register`). `Cancel` or **Esc** closes it without saving. If something is wrong, a red message inside the sheet tells you what to fix; nothing has been saved until the sheet closes on its own.
+
+## The window
+
+There is no Windows title bar. Instead:
+
+- The three coloured dots at the top left close, minimise and maximise the window.
+- Drag the toolbar to move the window. Double-click it to maximise or restore.
+- Drag any edge or corner to resize when the window is not maximised.
+- If your Windows taskbar hides itself, move the pointer to the bottom edge as usual and it slides up over the app.
+
+## Keyboard shortcuts
+
+- **F1**: help for the page you are on.
+- **Ctrl+K** or **Ctrl+F**: jump to the search box.
+- **F11**: true full screen (hides the taskbar too). Press again to go back.
+- **Ctrl+,**: open Settings.
+- **Ctrl+Shift+L**: switch light and dark.
+- **Up / Down arrows** in the sidebar: move between pages.
+- **Esc**: close the sheet that is open.
+
+=> help:sign-in Next: signing in and your account

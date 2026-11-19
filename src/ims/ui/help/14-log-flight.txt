@@ -1,0 +1,36 @@
+id: log-flight
+title: Logging flights
+group: Everyday work
+order: 14
+pages: projects
+summary: Record each drone flight so hours, cycles, landings and battery counts stay correct.
+keywords: log flight, sortie, flight log, flew, flying, minutes, landings, cycles, images, photos, battery, SD card, PPK, pilot log
+next: log-survey
+---
+Log **every flight** soon after it lands. The app uses these logs to count the drone's hours, landings and cycles (and those of every part fitted to it) and each battery's cycles. Maintenance, battery limits and the pilot reports all depend on them.
+
+> note: You can only log a flight once the equipment has been checked out to the project. The flight can only use equipment and crew from that check-out.
+
+## Log a flight
+
+1. Open the project (Projects, then click it) and press `Log flight`.
+2. Choose the **Deployment** if the project has more than one check-out.
+3. Set the date it was **Flown on**.
+4. Choose the **Drone** and the **Pilot**. Only pilots with a valid DGCA certificate who were in the crew are offered.
+5. Type the **Flight time (minutes)**, for example 38. The app turns minutes into hours for you.
+6. Check **Landings** and **Cycles** (both start at 1; change them if the drone landed or was power-cycled more than once).
+7. Type the number of **Images** taken, if you know it. It appears in the project and pilot reports.
+8. Tick the **Batteries used**. Each ticked battery gets one cycle.
+9. Tick the **SD cards / disks that carried the data**, so you can find the data later.
+10. If a PPK base station was running, choose it under **PPK base**.
+11. Add **Notes** if anything was unusual, then press `Log flight`.
+
+The flight appears under **Flights** on the project sheet, and the totals update.
+
+> warning: If a flight takes the drone or a part past a maintenance limit, the item is **grounded straight away** and cannot go out again until the maintenance is done. This is on purpose.
+
+## Made a mistake?
+
+Logs are never edited, because hours and cycles must add up. An administrator cancels the wrong log (which takes its hours and cycles back off) and you log it again correctly. See [Cancelling a wrong log](help:cancel-log).
+
+=> go:projects Open Projects

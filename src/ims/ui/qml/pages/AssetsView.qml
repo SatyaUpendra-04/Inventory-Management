@@ -7,56 +7,98 @@ import "../components"
 Item {
     id: view
 
-    readonly property var columns: [0.22, 0.19, 0.14, 0.13, 0.11, 0.10, 0.11]
+    // Asset, Serial · make, Home site, Condition, Where, Usage, Documents (sums to 1).
+    // Pill columns get enough for their longest label even on the narrowest window.
+    // On a narrow window Home site is left out (it is on the item sheet and in search) and
+    // its room goes to the status columns, so their labels are never cut short.
+    readonly property bool compactTable: width < 900
+    readonly property var columns: compactTable ? [0.21, 0.18, 0, 0.18, 0.12, 0.12, 0.19]
+                                                : [0.19, 0.17, 0.14, 0.14, 0.11, 0.10, 0.15]
 
     Component.onCompleted: Equipment.refresh()
 
-    Row {
+    // Filters on the left, actions pinned to the right. Nothing is summed by hand, so adding
+    // or hiding a button cannot push the row off the page. On narrow windows the search box
+    // shrinks and the secondary actions show just their icon (with a tooltip).
+    Item {
         id: toolbar
+        objectName: "equipmentToolbar"
         x: Theme.space.xl
         width: parent.width - Theme.space.xl * 2
-        spacing: Theme.space.sm
+        height: 34
 
-        AppTextField {
-            width: 260
-            placeholder: qsTr("Search tag, serial, make or model")
-            iconName: "search"
-            onTextChanged: Equipment.setSearch(text)
+        // labels on the buttons until they would no longer fit beside the filters
+        readonly property bool narrow: width < 940
+        readonly property real gap: Theme.space.sm
+
+        Row {
+            id: filters
+            spacing: toolbar.gap
+            AppTextField {
+                id: searchField
+                // whatever is left between the other filters and the actions, within limits
+                width: Math.max(150, Math.min(260, toolbar.width - actions.width - category.width
+                                              - (attention.visible ? attention.width + toolbar.gap : 0)
+                                              - toolbar.gap * 3))
+                placeholder: width < 240 ? qsTr("Search tag, serial…") : qsTr("Search tag, serial, make or model")
+                iconName: "search"
+                onTextChanged: Equipment.setSearch(text)
+            }
+            AppSelect {
+                id: category
+                width: toolbar.narrow ? 170 : 200
+                model: Equipment.categoryOptions
+                textRole: "label"
+                valueRole: "value"
+                onActivated: Equipment.setCategory(currentValue)
+            }
+            AppButton {
+                id: attention
+                visible: Equipment.attentionCount > 0 || Equipment.attentionOnly
+                iconName: "alert"
+                text: Equipment.attentionOnly
+                      ? (toolbar.narrow ? qsTr("Showing %1").arg(Equipment.count) : qsTr("Showing %1 needing attention").arg(Equipment.count))
+                      : (toolbar.narrow ? String(Equipment.attentionCount) : qsTr("%1 need attention").arg(Equipment.attentionCount))
+                variant: Equipment.attentionOnly ? "primary" : "secondary"
+                ToolTip.visible: toolbar.narrow && hovered
+                ToolTip.text: qsTr("%1 need attention").arg(Equipment.attentionCount)
+                onClicked: Equipment.setAttentionOnly(!Equipment.attentionOnly)
+            }
         }
-        AppSelect {
-            id: category
-            width: 200
-            model: Equipment.categoryOptions
-            textRole: "label"
-            valueRole: "value"
-            onActivated: Equipment.setCategory(currentValue)
-        }
-        AppButton {
-            visible: Equipment.attentionCount > 0 || Equipment.attentionOnly
-            iconName: "alert"
-            text: Equipment.attentionOnly ? qsTr("Showing %1 needing attention").arg(Equipment.count)
-                                          : qsTr("%1 need attention").arg(Equipment.attentionCount)
-            variant: Equipment.attentionOnly ? "primary" : "secondary"
-            onClicked: Equipment.setAttentionOnly(!Equipment.attentionOnly)
-        }
-        Item {
-            width: Math.max(0, toolbar.width - x - labelsButton.width - registerButton.width - Theme.space.sm * 2)
-            height: 1
-        }
-        AppButton {
-            id: labelsButton
-            iconName: "layers"
-            text: qsTr("Print labels")
-            enabled: Equipment.count > 0
-            onClicked: labelsSheet.open()
-        }
-        AppButton {
-            id: registerButton
-            visible: Equipment.canManage
-            variant: "primary"
-            iconName: "plus"
-            text: qsTr("Register asset")
-            onClicked: registerSheet.openNew()
+
+        Row {
+            id: actions
+            anchors.right: parent.right
+            spacing: toolbar.gap
+            AppButton {
+                id: labelsButton
+                iconName: "layers"
+                text: toolbar.narrow ? "" : qsTr("Print labels")
+                enabled: Equipment.count > 0
+                Accessible.name: qsTr("Print labels")
+                ToolTip.visible: toolbar.narrow && hovered
+                ToolTip.text: qsTr("Print labels")
+                onClicked: labelsSheet.open()
+            }
+            AppButton {
+                id: importButton
+                objectName: "importEquipment"
+                visible: Equipment.canManage
+                iconName: "inbox"
+                text: toolbar.narrow ? "" : qsTr("Import…")
+                Accessible.name: qsTr("Import from Excel")
+                ToolTip.visible: toolbar.narrow && hovered
+                ToolTip.text: qsTr("Import from Excel or CSV")
+                onClicked: importSheet.start()
+            }
+            AppButton {
+                id: registerButton
+                visible: Equipment.canManage
+                variant: "primary"
+                iconName: "plus"
+                text: qsTr("Register asset")
+                onClicked: registerSheet.openNew()
+            }
         }
     }
 
@@ -82,6 +124,7 @@ Item {
                     required property string modelData
                     required property int index
                     width: headings.width * view.columns[index]
+                    visible: width > 0
                     height: 38
                     text: modelData
                     variant: "caption"
@@ -134,11 +177,13 @@ Item {
                         Txt { width: parent.width - 8; text: row.model.serial || "—"; muted: !row.model.serial; elide: Text.ElideRight }
                         Txt { width: parent.width - 8; text: row.model.makeModel; variant: "caption"; muted: true; elide: Text.ElideRight }
                     }
-                    Txt { width: parent.w * view.columns[2]; height: row.height; text: row.model.site || "—"; muted: !row.model.site; elide: Text.ElideRight }
+                    Txt { width: parent.w * view.columns[2]; visible: width > 0; height: row.height
+                          text: row.model.site || "—"; muted: !row.model.site; elide: Text.ElideRight }
                     Item {
                         width: parent.w * view.columns[3]
                         height: row.height
-                        StatusPill { anchors.verticalCenter: parent.verticalCenter; kind: row.model.serviceKind; text: row.model.serviceLabel }
+                        StatusPill { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, parent.width - 8)
+                                     kind: row.model.serviceKind; text: row.model.serviceLabel }
                     }
                     Column {
                         width: parent.w * view.columns[4]
@@ -153,6 +198,7 @@ Item {
                         StatusPill {
                             visible: row.model.complianceKind !== ""
                             anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, parent.width - 8)
                             kind: row.model.complianceKind
                             text: row.model.complianceKind === "danger" ? qsTr("Action needed") : qsTr("Expiring")
                             ToolTip.visible: hoverArea.containsMouse
@@ -171,7 +217,7 @@ Item {
             iconName: "drone"
             title: Equipment.total === 0 ? qsTr("No equipment registered yet") : qsTr("Nothing matches")
             message: Equipment.total === 0
-                     ? qsTr("Register your drones, parts, batteries, DGPS receivers and accessories. Each gets a tag you can print as a QR label.")
+                     ? qsTr("Register your drones, parts, batteries, DGPS receivers and accessories one by one, or many at once with Import… from an Excel sheet. Each gets a tag you can print as a QR label.")
                      : qsTr("Try a different search or category.")
             actionText: Equipment.total === 0 && Equipment.canManage ? qsTr("Register asset") : ""
             onAction: registerSheet.openNew()
@@ -179,12 +225,13 @@ Item {
     }
 
     RegisterAssetSheet { id: registerSheet }
+    ImportEquipmentSheet { id: importSheet }
     AssetSheet { id: assetSheet; onEditRequested: function (detail) { registerSheet.openEdit(detail) } }
 
     Sheet {
         id: labelsSheet
         title: qsTr("Print QR labels")
-        subtitle: qsTr("A4 sheets of 21 labels (63.5 × 38.1 mm). Labels are made for the %n assets listed now.", "", Equipment.count)
+        subtitle: qsTr("A4 sheets of 21 labels (63.5 × 38.1 mm).") + " " + (Equipment.count === 1 ? qsTr("A label is made for the 1 asset listed now.") : qsTr("Labels are made for the %1 assets listed now.").arg(Equipment.count))
 
         Column {
             width: parent.width
@@ -213,4 +260,7 @@ Item {
             }
         }
     }
+
+    // Opened from search, an alert or a help link: show that item.
+    OpenTarget { key: "equipment"; onOpen: function (id) { assetSheet.show(id) } }
 }

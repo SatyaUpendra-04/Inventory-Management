@@ -4,6 +4,75 @@ All notable changes are recorded here. Versions follow [Semantic Versioning](htt
 
 ## [Unreleased]
 
+### Added — Import equipment from Excel or CSV
+- **Equipment → `Import…`** (administrators): register many items at once from an Excel workbook (.xlsx) or a CSV file. It works in three steps:
+  - **Download template** gives an Excel file with five sheets: **Equipment** to fill in, **Instructions**, **Kinds** (each kind's tag prefix, whether it needs a serial number, which usage it counts, which documents it needs), **Sites** and an **Example**. The Equipment sheet has drop-down lists for kind and home site, and date and text formats set so serial numbers keep their leading zeros.
+  - **Choose file** checks every row and shows a preview before anything is saved. Each row is **Ready** (with the tag it will get), **Already in the app** (same tag, or same serial for that kind: skipped) or **Needs fixing** (listed first, with every problem in plain words, such as "Tripod does not count cycles" or "Home site 'Kolkata store' does not exist").
+  - **Import** registers the ready rows, each as its own command. A row that fails does not stop the others.
+- One row can carry everything an item needs to go out: usage so far (as opening balances), UIN, insurance and calibration certificate with their valid-until dates. All the same rules as registering by hand apply, and an item entered past a limit is grounded at once (the preview warns first).
+- **Save file with tags** writes the tags the app gave into a copy of your file, for labelling and so the file can be imported again safely. Importing the same file twice never registers anything twice. Rows with neither a serial number nor a tag are flagged, because only the tagged copy can be recognised later.
+- Forgiving reading: column names in any capitalisation, with common alternatives ("Type", "S/N", "Store", "Purchase date"). It finds the header row below a title row, accepts dates as Excel dates or day-first text (15-03-2025, 15/03/2025, 15 Mar 2025), and reads CSV saved by Excel with commas or semicolons in either encoding. Old .xls files and files without the Kind column get a clear message saying what to do.
+- **Equipment page layout:** the new `Import…` button pushed `Register asset` off the right edge of the toolbar.
+  - **Toolbar:** filters now sit on the left and actions are pinned to the right, so adding or hiding a button can never overflow the row. On narrow windows the search box shrinks and Print labels and Import become icon buttons with tooltips.
+  - **Table:** status pills no longer run into the next column or get cut off. They shrink with "…" if they must, the columns give status more room, and on narrow windows (under about 1,150 px) the Home site column is left out.
+- New help article "Importing equipment from Excel", linked from the Equipment and first-time setup articles. A blank template is in `docs/templates/equipment-import-template.xlsx`.
+
+### Added — Help and search
+- **Help** in the sidebar: a complete user guide of 31 articles (about 10,500 words) written step by step for people new to the app:
+  - Grouped as Getting started, Everyday work, Fleet and maintenance, Stock, Organisation, Reports and Answers, with a troubleshooting page and a glossary.
+  - Each article has numbered steps, the exact names of buttons and fields, tip, note and warning boxes, buttons that open the page being described, and Previous / Next for reading straight through.
+  - Pilots and surveyors see their own guide (for example "Your projects") without the administrator-only articles.
+  - Help search understands plain questions ("how do I return a drone") and shows a snippet for each result.
+- **F1** (or the new **?** button in the toolbar) opens the help for the page you are on.
+- **Search now works.** The toolbar search box was there before but did nothing. It now finds equipment (tag, serial, make, model), projects, people (administrators), sites, pages and help articles as you type, grouped by kind. Arrows and Enter choose a result; **Ctrl+K** or **Ctrl+F** jumps to it.
+- **Open the exact item from anywhere.** A search result opens the item's own sheet on its page (a drone's item sheet, a battery's battery sheet, a person, a site, a project), and clicking an alert now opens the item it is about instead of just its page.
+- Maintenance tasks can now have a **tolerance in cycles and landings**, not only in hours and days (the rules supported it, but the sheet offered no field).
+- Help articles are plain text files in `ui/help/`. Their format is checked by tests, including every link between articles.
+
+### Fixed — found while writing the help
+- **Removing or closing a project could leave its bookings behind.** A project with live reservations could be removed, cancelled or completed, and its bookings went on blocking that equipment for a project that no longer existed. Now refused, with a message saying to cancel the reservations first.
+- **A site could be removed while still in use.** Only GCP stock was checked. Equipment and kits whose home it is, and open projects there, now stop the removal too, and the message names what is still using it.
+- **Equipment registered already past a limit stayed "Serviceable"** (for example a battery entered with 201 of 200 cycles) until the next sweep. It is now grounded the moment it is registered, so it also cannot be fitted to a drone.
+- Counts read "1 sites", "1 people", "%n need(s) action now" and so on in 13 places on screen and 7 in messages. They now use the right singular or plural ("1 site", "3 clashes stop this booking").
+- A work order waiting for parts offered "Start work" to carry on; it now says "Resume work".
+- Settings → About lists the new shortcuts (F1, Ctrl+K, F11).
+
+### Added — Sprint 9 (Stats, reports & forecasting)
+- **Dashboard:** the fleet at a glance. Shows availability, items out on projects, grounded items (with maintenance and overdue tasks), alerts, flight time in the last 30 days with utilisation, and free GCP banners with days left. Also shows flight hours for the last twelve months, the fleet by category, the highest-risk items and the next two weeks of bookings. Each figure opens its page, and the dashboard refreshes every minute while open
+- **Reports** page with financial-year selection (April to March):
+  - **Pilot hours:** flights, hours, landings, images, projects, drones flown, DGCA certificate and expiry, and a month-by-month sparkline. A second table shows hours by month
+  - **Surveyor work:** sessions, hours, area, points, average fix rate and projects, also by month
+  - **Projects:** items used, flights and flight hours, images, survey hours, area, points, fix rate, and GCP banners issued, returned and used
+  - **GCP banner forecast:** per store and in total, showing on hand, booked, free, use per week, days left, the run-out date and the reorder level
+  - **Predictive maintenance:** the next task for every item, due in about N days at its actual rate of use, plus battery health trend (points per month and days to the limit) and a risk score with its reason
+- **Export to Excel or PDF** from any report: the file matches the screen, with title, period and notes, and opens when saved
+- **Images** field on the flight log, totalled in pilot and project reports
+- Report tables size each column to its content and scroll sideways rather than cutting values off
+- Database migration 0008 (images per flight)
+- ADR-0011
+
+### Changed — Sprint 9 (look and feel)
+- **No system title bar.** The window draws its own macOS-style close, minimise and zoom buttons:
+  - The symbols appear on hover, and the buttons turn grey when the window is in the background.
+  - The toolbar (or the top of the sign-in screens) moves the window, and Windows snap still works. Double-click it to maximise or restore.
+  - Every edge and corner resizes the window when it isn't maximised.
+- **Dashboard charts:**
+  - Three animated donut charts: fleet status, fleet by kind and alerts by area. Each has percentage labels, a legend with values, and hover that lifts the slice and shows its numbers in the centre.
+  - Headline figures count up, the monthly flight-hours bars rise one after another with hover values, and the cards settle in one after another.
+  - Chart colours come from an eight-hue palette checked for colour-blind separation, with separate light and dark steps.
+- **Smoother motion everywhere:**
+  - **Scrolling:** mouse-wheel scrolling glides and eases out instead of jumping a notch at a time. Trackpads are unchanged.
+  - **Page changes:** pages cross-fade with a slight zoom instead of sliding.
+  - **Easing:** every animation uses one macOS-like curve (quick start, long soft settle), where some were linear before.
+  - **Toasts:** at most three toasts stack at once.
+  - **Reduce motion:** this setting turns all of it off.
+- The dashboard counts an item as grounded when any grounding rule would stop its check-out, not only once it has been formally grounded. Its states no longer overlap, so the fleet-status chart always adds up.
+
+### Fixed — Sprint 9
+- With the Windows taskbar set to auto-hide, the maximised app covered the whole screen and the taskbar would not slide up. A maximised window now stops 2 px short of the hidden taskbar's edge (as Chrome and VS Code do), whichever way it was maximised and on any monitor. F11 full screen still hides the taskbar
+- The username example on sign-in, first-time setup and the add-person sheet is now "e.g. Satya"
+- The UI tests' check for QML warnings never saw any, because the list was copied when stored on the engine. Warnings are now collected for real, and the whole UI suite passes with none
+
 ### Added — Sprint 8 (Battery lifecycle & survey equipment)
 - **Batteries** page: every drone, receiver and controller battery with cycles against its limit (bar), health (measured, or estimated and labelled so), last check and condition (OK, storage charge due, near cycle limit, retire, unsafe); search and a *Need attention* filter
 - **Battery sheet:** record a check (health %, internal resistance, cell imbalance, swelling, damage, left at storage charge), log charge cycles for receiver and controller batteries, the full check history and **cycle ledger**, and the compatible chargers

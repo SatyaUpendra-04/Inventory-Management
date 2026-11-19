@@ -1,0 +1,50 @@
+id: maintenance
+title: Maintenance: what is due and why things are grounded
+group: Fleet and maintenance
+order: 25
+pages: maintenance
+summary: How the app works out when maintenance is due, grounds overdue items, and how to set up the programme.
+keywords: maintenance, due, overdue, inspection, service, programme, program, task, interval, tolerance, life limit, grounded, record done, sweep, airworthiness
+next: defects
+---
+The app keeps a **maintenance programme**: a list of tasks for each kind of equipment, each due after so many hours, cycles, landings or days. It counts every item's usage from the flight and survey logs and tells you what is coming up. **Overdue items are grounded automatically.**
+
+## The Maintenance page
+
+It has four tabs:
+
+- `Due`: every task that is **overdue**, **due** (inside its tolerance) or **due soon**, across the fleet. Most urgent first.
+- `Defects`: problems reported on equipment. See [Defects](help:defects).
+- `Work orders`: maintenance jobs in progress. See [Work orders](help:work-orders).
+- `Programme` (administrators): the tasks themselves.
+
+## How "due" is worked out
+
+A task can have several intervals, for example **50 hours or 90 days**. It is due at **whichever comes first**.
+
+- **Due soon**: within the last 10% of the interval (for days, at least the last 7 days).
+- **Due**: the interval is reached but the item is still inside its **tolerance** (a small allowance, for example 5 extra hours).
+- **Overdue**: past the interval and the tolerance. The item is **grounded** and cannot go out.
+
+A **life limit** is different: the part must be **replaced** at the limit (for example a propeller after 100 hours). It never resets.
+
+## Doing the maintenance
+
+From the `Due` tab, press `Work order…` on a task to open a maintenance job for it (or `Replace the part` for a life limit). See [Work orders](help:work-orders).
+
+If maintenance was done **outside the app** (for example by the dealer), open the item, find the task under **Maintenance**, press `Record done…`, add a note such as "done by the dealer", and press `Record`.
+
+## When items are grounded
+
+- A flight or survey log that takes an item past a limit grounds it **straight away**.
+- Tasks that fall due **by date** are checked when an administrator signs in or opens the Maintenance page.
+
+## The programme (administrators)
+
+Starting tasks are installed: drone 50-hour / 90-day inspection and annual service, motor bearing check and 600-hour motor life limit, 100-hour propeller life limit, landing gear every 300 landings, and receivers and PPK bases every 180 days. **Check them against each manufacturer's manual.**
+
+To add a task: `Programme` tab, `Add task`. Choose **For** (the kind of equipment), type the **Task** name, then the intervals (**Hours**, **Cycles**, **Landings**, **Days**: fill only the ones that apply) and, below each, its optional tolerance (**± hours**, **± cycles**, **± landings**, **± days**). Tick **Life limit** for parts replaced at the limit. Press `Add task`. Click a task to edit it; untick **Active** to stop using it without losing its history.
+
+> note: A change to the programme applies to every item of that kind at once.
+
+=> go:maintenance Open Maintenance

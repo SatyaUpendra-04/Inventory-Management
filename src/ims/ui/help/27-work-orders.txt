@@ -1,0 +1,32 @@
+id: work-orders
+title: Work orders: fixing equipment and returning it to service
+group: Fleet and maintenance
+order: 27
+roles: admin
+pages: maintenance
+summary: Open a maintenance job, record the work, and sign the item back into service.
+keywords: work order, repair, fix, service, maintenance job, sign off, certify, return to service, waiting for parts, complete, reopen
+next: calibration
+---
+A **work order** is one maintenance job on one item. Opening it takes the item **into maintenance**; signing it off **returns it to service**.
+
+## Open a work order
+
+Press `Work order…` on a due task, `Open work order…` on a defect, or `Open work order…` on the item's sheet. Check the **Title**, tick the **Scheduled tasks** and **Defects** this job covers, and confirm. The item moves to **in maintenance**.
+
+## Move it along
+
+Use the buttons at the bottom of the work order:
+
+1. `Start work` when someone begins.
+2. `Waiting for parts` if you are stuck; `Resume work` when the parts arrive.
+3. `Record work done…`: describe the **Work done** (required), any **Parts used**, and a note, then press `Complete`. The tasks and defects it covered are recorded as done.
+4. `Sign off: return to service`: the final check by an administrator. The item becomes serviceable and goes back in store.
+
+If you sign off but the box **It cannot return to service yet** appears, it lists what still grounds the item (for example another overdue task, an open defect, a battery limit or a failed calibration). Fix those first; the button works once the list is empty.
+
+`Reopen` takes a completed job back to work; `Cancel work order` abandons it.
+
+> warning: Sign-off is a safety declaration. Only sign off work you have checked yourself.
+
+=> go:maintenance Open Maintenance

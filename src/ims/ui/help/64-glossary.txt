@@ -1,0 +1,49 @@
+id: glossary
+title: Glossary: every word explained
+group: Answers
+order: 64
+summary: Plain meanings of the words used in the app, from airframe to UIN.
+keywords: glossary, meaning, define, definition, words, terms, what does, jargon
+---
+- **Administrator**: a manager who sets things up, approves bookings, signs off maintenance and sees reports. There is always at least one.
+- **Airframe**: the drone's body. Parts such as motors and propellers are fitted to it.
+- **Alert**: something that needs attention, shown under the bell.
+- **Asset**: any single item the company owns that has its own tag.
+- **Asset tag**: the item's short code, for example `DRN-0001`, printed on its QR label.
+- **Booked / Free (GCP)**: banners held by approved reservations / banners still available.
+- **Check out**: record equipment leaving the store for a project.
+- **Chief pilot**: the pilot in charge of a project's flying. Must hold a valid DGCA certificate.
+- **Crew**: the pilots and surveyors who go out on a job.
+- **Cycle**: one use of a drone (power-on to power-off) or one charge of a battery.
+- **Defect**: a reported problem with an item.
+- **Deferred defect**: a problem that can wait until a fix-by date, under a limitation.
+- **Deployment**: one check-out to a project, until it is returned.
+- **DGCA Remote Pilot Certificate**: the licence a pilot needs to fly. The app checks its expiry.
+- **DGPS / GNSS receiver**: the satellite positioning unit used for surveying, as a base or a rover.
+- **Fix rate**: the share of survey points with a fixed (most accurate) position.
+- **Financial year (FY)**: 1 April to 31 March, for example FY 2026-27.
+- **GCP banner**: a ground control point marker laid out for the survey.
+- **Grounded**: not safe to use; cannot go out.
+- **Home site**: the store where an item is normally kept.
+- **Kit**: a group of items that always go out together.
+- **Life limit**: a part must be replaced when it reaches this many hours, cycles or landings.
+- **Limited**: usable, but with a recorded limitation the crew must respect.
+- **Lead surveyor**: the surveyor in charge of a project's survey work.
+- **Maintenance programme**: the list of maintenance tasks and their intervals.
+- **Network RTK**: RTK corrections from a network instead of your own base.
+- **PPK / RTK / Static**: survey methods. RTK corrects positions live; PPK corrects them afterwards; static logs for a long time at one point.
+- **Project**: one survey job at one site.
+- **Reorder level**: when a store's banners fall to this number, you get an alert.
+- **Reservation**: a booking of equipment for a project's dates.
+- **Retired**: never to be used again; history kept.
+- **Risk score**: 0 to 100, how likely an item is to cause trouble soon, with the reason.
+- **Serviceable**: fine to use.
+- **Sheet**: the panel that slides down from the top to show or edit something.
+- **Sign off**: the administrator's final check that returns an item to service.
+- **Sortie**: one flight.
+- **Stocktake**: counting the banners in every store at once.
+- **Tolerance**: a small allowance past an interval before an item is grounded.
+- **UIN**: the Unique Identification Number of a drone, from Digital Sky.
+- **Usage**: an item's hours, cycles and landings.
+- **Verification**: a quick field check of a receiver's accuracy against a known point.
+- **Work order**: one maintenance job on one item.

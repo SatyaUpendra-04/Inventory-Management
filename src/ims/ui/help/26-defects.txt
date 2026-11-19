@@ -1,0 +1,32 @@
+id: defects
+title: Defects: reporting and assessing problems
+group: Fleet and maintenance
+order: 26
+pages: maintenance, equipment
+summary: Anyone can report a problem with equipment; an administrator decides to ground it, defer it or close it.
+keywords: defect, problem, fault, broken, damage, report defect, unsafe, ground, defer, deferral, limitation, not a defect, snag, issue
+next: work-orders
+---
+A **defect** is anything wrong with a piece of equipment: a cracked arm, a loose clamp, a camera that will not focus. Reporting it is everyone's job.
+
+## Report a defect (everyone)
+
+1. Open the item (Equipment, then click it), scroll to **Maintenance** and press `Report defect…`.
+2. Describe **what is wrong** in plain words, for example "Arm 3 creaks under load".
+3. If it is **not safe to use**, tick `Unsafe: ground it now`. The item is grounded at once.
+4. Press `Report`.
+
+Defects are also reported for you when equipment is returned **with a defect** or **damaged**. See [Returning equipment](help:return).
+
+## Assess a defect (administrators)
+
+Open **Maintenance**, `Defects` tab, and click the defect. Choose one:
+
+- `Ground it`: not safe; the item is grounded until it is fixed and signed off.
+- `Defer…`: usable for now **with a limitation** the crew must respect (for example "Max wind 8 m/s; no flights over people") until a **Fix by** date. The item shows as **Limited**, and the limitation appears at check-out. **When the date passes, the item is grounded** if it is still not fixed.
+- `Not a defect…`: closes it; you must say why.
+- `Open work order…`: start fixing it now. See [Work orders](help:work-orders).
+
+> tip: A defect waiting for assessment shows in everyone's alerts until someone deals with it. Assess new defects promptly.
+
+=> go:maintenance Open Maintenance

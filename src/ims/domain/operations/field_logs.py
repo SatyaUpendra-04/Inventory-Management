@@ -64,6 +64,7 @@ class Sortie(_FieldLog):
     cycles: int = Field(default=1, ge=0, le=100)
     ppk_base_id: AssetId | None = None
     media_ids: tuple[AssetId, ...] = ()  # SD cards / disks that carried this flight's data
+    images: int = Field(default=0, ge=0, le=100_000)  # photos captured on this flight
 
     @model_validator(mode="after")
     def _rules(self) -> Sortie:

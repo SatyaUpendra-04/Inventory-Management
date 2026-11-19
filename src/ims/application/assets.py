@@ -7,7 +7,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from ims.application.airworthiness import grounding_reasons
+from ims.application.airworthiness import ground_if_needed, grounding_reasons
 from ims.application.context import Actor, CommandContext
 from ims.application.ledgers import append_status
 from ims.application.runner import CommandRunner, Outcome, add_once, update_once
@@ -111,6 +111,10 @@ class AssetService:
             add_once(self._s.assets.add, asset)
             for meter, amount in sorted((opening_balances or {}).items()):
                 self._add_opening_balance(ctx, actor, asset, item_type, meter, amount)
+            if opening_balances:
+                # Already past a limit when registered (a worn battery, a high-hours motor):
+                # grounded now, not at the next sweep.
+                ground_if_needed(self._s, self._clock, ctx, actor, asset.id, "ground")
             return Outcome("asset", str(asset.id), None, asset.model_dump(mode="json"))
 
         self._run.run(ctx, "asset.register", execute)

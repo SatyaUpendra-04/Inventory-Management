@@ -1,0 +1,67 @@
+id: import-equipment
+title: Importing equipment from Excel
+group: Fleet and maintenance
+order: 20.5
+roles: admin
+summary: Register hundreds of items at once from an Excel workbook or a CSV file, safely.
+keywords: import, excel, xlsx, csv, spreadsheet, bulk, many, upload, template, records, sheet, mass register, load
+next: documents
+---
+Instead of registering items one by one, fill in a spreadsheet and import it. The app checks every row first and shows you exactly what will happen; **nothing is saved until you press Import**.
+
+## Step 1: get the template
+
+1. Open **Equipment** and press `Import…`.
+2. Press `Download template…` and save it. It opens in Excel.
+
+The template has five sheets:
+
+- **Equipment**: the one you fill in. The first row holds the column names; do not change it.
+- **Instructions**: what to put in every column, with an example.
+- **Kinds**: every kind of equipment, its tag prefix, whether it needs a serial number, which usage it counts and which documents it needs.
+- **Sites**: your site codes.
+- **Example**: four filled-in rows to copy from. Rows on this sheet are never imported.
+
+## Step 2: fill in one row per item
+
+- **Kind of equipment** (required): pick it from the drop-down. It must match the Kinds sheet.
+- **Asset tag**: leave it **empty** to get the next free tag automatically. Fill it only for items that already carry a label.
+- **Serial number**: required for drones, batteries, receivers and the other kinds marked "Required" on the Kinds sheet.
+- **Make**, **Model**, **Home site** (pick from the drop-down), **Acquired on**, **Warranty until**.
+- **Flight hours / Cycles / Landings so far**: for anything that is not new, so maintenance and battery limits start from the right numbers. Leave them empty for kinds that do not count them.
+- **UIN** and **Insurance** (drone airframes) and **Calibration** (receivers), each with its **valid until** date. With these filled in, the item can go out straight away.
+- **Notes**: anything else.
+
+Write dates **day first**: 15-03-2025. Excel date cells work too.
+
+> tip: Pasting from an old list? Keep your own column names if you like: the app also understands common alternatives such as "Type", "S/N", "Store" or "Purchase date". Columns it does not know are listed and ignored.
+
+## Step 3: check the preview
+
+1. Back in the app, press `Choose file…` and pick your workbook (.xlsx) or CSV file.
+2. The preview lists every row with its result:
+   - **Ready**: will be imported. The tag in blue is the tag it will get.
+   - **Already in the app**: the same tag, or the same serial number for that kind, is already registered. It is skipped.
+   - **Needs fixing**: shown first, in red, with every problem in plain words (for example "Tripod does not count cycles" or "Home site 'Kolkata store' does not exist"). It is skipped.
+3. Amber notes do not stop the import but are worth reading, for example a battery entered past its cycle limit (it will be grounded straight away).
+
+## Step 4: import
+
+Press `Import 25 items` (the number is the rows that are ready). The items appear in Equipment straight away.
+
+To fix the skipped rows, correct them in your file and import the **same file** again. Rows already imported are recognised and skipped, so nothing is ever registered twice.
+
+## Step 5: save the file with its new tags
+
+After importing, press `Save file with tags…`. You get a copy of your file with the **Asset tag** column filled in for every item the app gave a tag to. Use it to print or check labels, and keep it as your record.
+
+> warning: Items with **neither a serial number nor an asset tag** (for example tripods or SD cards) cannot be recognised later. Importing the original file again would add them again. Import the tagged copy instead; the preview warns you about such rows.
+
+## Good to know
+
+- Old Excel files (.xls) cannot be read: in Excel use **File, Save As, Excel Workbook (.xlsx)**.
+- Up to 2,000 rows per file.
+- GCP banners are not imported here; record them on the **GCP stock** page.
+- Close the file in Excel before importing it if the app says it cannot be opened.
+
+=> go:equipment Open Equipment

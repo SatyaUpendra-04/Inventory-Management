@@ -15,11 +15,13 @@ from ims.application.calibration import CalibrationService
 from ims.application.catalogue import CatalogueService
 from ims.application.context import Actor, CommandContext
 from ims.application.deployments import DeploymentService
+from ims.application.equipment_import import EquipmentImportService
 from ims.application.field_logs import FieldLogService
 from ims.application.kits import KitService
 from ims.application.maintenance import MaintenanceService
 from ims.application.projects import ProjectService
 from ims.application.registry import RegistryService
+from ims.application.reports import ReportService
 from ims.application.reservations import ReservationService
 from ims.application.runner import CommandRunner
 from ims.application.sites import SiteService
@@ -53,6 +55,8 @@ class App:
     batteries: BatteryService
     calibration: CalibrationService
     alerts: AlertService
+    reports: ReportService
+    equipment_import: EquipmentImportService
     accounts: AccountService
     auth: LocalAuthProvider
     files: MemoryFileStore
@@ -78,16 +82,18 @@ def app() -> App:
     users = UserService(storage, runner, clock)
     auth = LocalAuthProvider(MemoryCredentialStore(), fast_hasher())
     files = MemoryFileStore()
+    assets = AssetService(storage, runner, clock)
+    registry = RegistryService(storage, runner, clock, files)
     application = App(
         storage=storage,
         clock=clock,
         users=users,
         catalogue=CatalogueService(storage, runner),
-        assets=AssetService(storage, runner, clock),
+        assets=assets,
         usage=UsageService(storage, runner, clock),
         stock=StockService(storage, runner, clock),
         sites=SiteService(storage, runner, clock),
-        registry=RegistryService(storage, runner, clock, files),
+        registry=registry,
         kits=KitService(storage, runner, clock),
         projects=ProjectService(storage, runner, clock),
         deployments=DeploymentService(storage, runner, clock),
@@ -97,6 +103,8 @@ def app() -> App:
         batteries=BatteryService(storage, runner, clock),
         calibration=CalibrationService(storage, runner, clock, files),
         alerts=AlertService(storage, clock),
+        reports=ReportService(storage, clock),
+        equipment_import=EquipmentImportService(storage, assets, registry),
         accounts=AccountService(storage, auth, files, users, runner, clock),
         auth=auth,
         files=files,

@@ -1,0 +1,44 @@
+id: welcome
+title: Welcome: what this app does
+group: Getting started
+order: 1
+pages: dashboard
+summary: The big picture in two minutes: what you keep here and how a job flows through the app.
+keywords: start, introduction, overview, basics, begin, new user, what is
+next: getting-around
+---
+Inventory Management keeps track of every drone, battery, DGPS receiver, accessory and GCP banner the company owns: where each one is, whether it is safe to use, how much it has been used, and who has it.
+
+You do not need to know everything on day one. Read this page, then [Finding your way around](help:getting-around). After that, open the article for the job you are doing. On any page, press **F1** to open the help for that page.
+
+## Who does what
+
+- **Administrators** (managers) set everything up: people, sites, equipment, projects. They approve bookings, look after maintenance and see the reports.
+- **Pilots** fly the drones. A pilot must hold a valid **DGCA Remote Pilot Certificate**; the app will not let a drone go out without one in the crew.
+- **Surveyors** run the DGPS receivers on the ground.
+
+Pilots and surveyors are called the **crew** in this guide. The crew can look at equipment, book it, take it out, log their work, bring it back and report problems.
+
+## How a job flows through the app
+
+Every survey job follows the same path. Each step has its own article.
+
+1. **Project**: an administrator creates a project for the job: the mine site, the dates and the crew. See [Projects](help:projects).
+2. **Reserve** (optional but wise): book the equipment for the job's dates so nobody else takes it. See [Reserving equipment](help:reservations).
+3. **Check out**: on the day the crew leaves, the equipment is checked out to the project. The app checks that everything is safe, legal and available. See [Checking equipment out](help:checkout).
+4. **Log the work**: the pilot logs each flight; the surveyor logs each survey session. This keeps hours, cycles and battery counts correct. See [Logging flights](help:log-flight) and [Logging survey sessions](help:log-survey).
+5. **Return**: when the crew is back, the equipment is returned and its condition recorded. See [Returning equipment](help:return).
+6. **Maintain**: the app works out what maintenance is due and stops unsafe equipment going out. See [Maintenance](help:maintenance).
+
+> tip: You cannot break anything by looking. Clicking a row only opens it; nothing changes until you press a button such as `Save`, `Check out` or `Return everything`.
+
+## Words you will see a lot
+
+- **Grounded**: not safe to use. Grounded equipment cannot go out.
+- **Serviceable**: fine to use. **Limited**: usable, but with a recorded limitation.
+- **Deployment**: one check-out of equipment to a project, until it is returned.
+- **GCP banner**: a ground control point marker laid out on site.
+
+The [Glossary](help:glossary) explains every other word.
+
+=> help:getting-around Next: finding your way around

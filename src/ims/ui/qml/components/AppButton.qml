@@ -39,11 +39,11 @@ Button {
     font.weight: Theme.type.medium
 
     scale: down ? Theme.motion.pressScale : 1.0
-    Behavior on scale { NumberAnimation { duration: Theme.motion.micro; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: Theme.motion.micro; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing } }
 
     transform: Translate {
         y: control.hovered && !control.down && control.enabled ? -Theme.motion.hoverLift : 0
-        Behavior on y { NumberAnimation { duration: Theme.motion.micro; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: Theme.motion.micro; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing } }
     }
 
     contentItem: Item {

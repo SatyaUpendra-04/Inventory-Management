@@ -17,7 +17,7 @@ Sheet {
         deployments = list || []
         Projects.clearError()
         deployment.currentIndex = 0
-        minutes.text = ""; landings.text = "1"; cycles.text = "1"; notes.text = ""
+        minutes.text = ""; landings.text = "1"; cycles.text = "1"; notes.text = ""; images.text = ""
         batteries.selected = []; media.selected = []
         day.hasDate = true; day.selectedDate = new Date()
         open()
@@ -75,6 +75,7 @@ Sheet {
             AppTextField { id: minutes; width: 150; label: qsTr("Flight time (minutes)") }
             AppTextField { id: landings; width: 110; label: qsTr("Landings") }
             AppTextField { id: cycles; width: 110; label: qsTr("Cycles") }
+            AppTextField { id: images; width: 110; label: qsTr("Images") }
         }
         Row {
             width: parent.width
@@ -122,7 +123,7 @@ Sheet {
                 pilotId: pilot.currentValue || "", flownOn: Qt.formatDate(day.selectedDate, "yyyy-MM-dd"),
                 minutes: minutes.text, landings: landings.text, cycles: cycles.text,
                 batteryIds: batteries.selected, mediaIds: media.selected,
-                ppkBaseId: base.currentValue || "", notes: notes.text
+                ppkBaseId: base.currentValue || "", notes: notes.text, images: images.text
             })
         }
     ]

@@ -18,11 +18,13 @@ from ims.application.batteries import BatteryService
 from ims.application.calibration import CalibrationService
 from ims.application.catalogue import CatalogueService
 from ims.application.deployments import DeploymentService
+from ims.application.equipment_import import EquipmentImportService
 from ims.application.field_logs import FieldLogService
 from ims.application.kits import KitService
 from ims.application.maintenance import MaintenanceService
 from ims.application.projects import ProjectService
 from ims.application.registry import RegistryService
+from ims.application.reports import ReportService
 from ims.application.reservations import ReservationService
 from ims.application.runner import CommandRunner
 from ims.application.sites import SiteService
@@ -31,6 +33,9 @@ from ims.application.users import UserService
 from ims.ui.app import Services, UiContext, create_engine
 from ims.ui.fonts import ensure_windows_ui_fonts
 from tests.fakes import FixedClock
+
+# QML warnings per UI context, keyed by id(context).
+_WARNINGS: dict[int, list[str]] = {}
 
 pytestmark = pytest.mark.ui
 
@@ -57,13 +62,15 @@ def services() -> Services:
     auth = LocalAuthProvider(MemoryCredentialStore(), fast_hasher())
     files = MemoryFileStore()
     accounts = AccountService(storage, auth, files, users, runner, clock)
+    assets = AssetService(storage, runner, clock)
+    registry = RegistryService(storage, runner, clock, files)
     return Services(
         accounts=accounts,
         users=users,
         sites=SiteService(storage, runner, clock),
         catalogue=CatalogueService(storage, runner),
-        assets=AssetService(storage, runner, clock),
-        registry=RegistryService(storage, runner, clock, files),
+        assets=assets,
+        registry=registry,
         kits=KitService(storage, runner, clock),
         stock=StockService(storage, runner, clock),
         projects=ProjectService(storage, runner, clock),
@@ -74,6 +81,8 @@ def services() -> Services:
         batteries=BatteryService(storage, runner, clock),
         calibration=CalibrationService(storage, runner, clock, files),
         alerts=AlertService(storage, clock),
+        reports=ReportService(storage, clock),
+        equipment_import=EquipmentImportService(storage, assets, registry),
         clock=clock,
     )
 
@@ -95,13 +104,14 @@ def fresh_ui(qapp: QApplication, settings: QSettings, services: Services) -> Ite
                             initial_section="gallery")  # fmt: skip
     warnings: list[str] = []
     context.engine.warnings.connect(lambda items: warnings.extend(w.toString() for w in items))
-    context.engine.setProperty("collected_warnings", warnings)
+    _WARNINGS[id(context)] = warnings  # a QObject property would hold a copy
     window = context.engine.rootObjects()[0]
     window.setProperty("width", 1440)
     window.setProperty("height", 900)
     settle(context, 300)
     yield context
     context.tasks.wait_until_idle()
+    _WARNINGS.pop(id(context), None)
     for root in context.engine.rootObjects():
         root.deleteLater()
     context.engine.deleteLater()
@@ -137,4 +147,4 @@ def settle(ui: UiContext | None = None, ms: int = 150) -> None:
 
 
 def warnings_of(context: UiContext) -> list[str]:
-    return list(context.engine.property("collected_warnings") or [])
+    return list(_WARNINGS.get(id(context), []))

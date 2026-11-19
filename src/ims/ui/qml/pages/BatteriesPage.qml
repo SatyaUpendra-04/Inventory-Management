@@ -192,4 +192,7 @@ Item {
     }
 
     BatterySheet { id: batterySheet }
+
+    // Opened from search, an alert or a help link: show that item.
+    OpenTarget { key: "batteries"; onOpen: function (id) { batterySheet.show(id) } }
 }

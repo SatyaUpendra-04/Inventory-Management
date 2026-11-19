@@ -91,7 +91,7 @@ class TestIcons:
 class TestViewModels:
     def test_navigation(self, qapp: QApplication) -> None:
         shell = ShellViewModel("gallery")
-        shell.set_permissions(["user.manage", "site.view"])
+        shell.set_permissions(["user.manage", "site.view", "asset.view"])
         seen: list[str] = []
         shell.currentChanged.connect(lambda: seen.append(shell.current))
         shell.navigate("people")
@@ -101,13 +101,29 @@ class TestViewModels:
         shell.step(-100)
         assert shell.current == SECTIONS[0].key
         shell.step(100)
-        assert shell.current == "settings"  # last item in the sidebar
+        assert shell.current == "help"  # last item in the sidebar
         shell.navigate("profile")  # reachable, but not listed in the sidebar
         assert shell.current == "profile"
         assert "profile" not in [s["key"] for s in shell.sections]
         shell.step(1)  # from a page outside the sidebar, arrows start at the top
         assert shell.current == SECTIONS[0].key
-        assert ShellViewModel("bogus").current == SECTIONS[0].key
+        assert ShellViewModel("bogus").current == "gallery"  # first page open to everyone
+
+    def test_open_an_item_on_another_page(self, qapp: QApplication) -> None:
+        shell = ShellViewModel("gallery")
+        shell.set_permissions(["asset.view", "site.view"])
+        asked: list[str] = []
+        shell.openRequested.connect(asked.append)
+        shell.open("equipment", "A-1")  # another page: go there; it takes the item on load
+        assert shell.current == "equipment" and asked == []
+        assert shell.takeOpen("equipment") == "A-1" and shell.takeOpen("equipment") == ""
+        shell.open("equipment", "A-2")  # already showing: the page is told at once
+        assert asked == ["equipment"] and shell.takeOpen("equipment") == "A-2"
+        shell.open("people", "U-1")  # not allowed for this person: ignored
+        assert shell.current == "equipment" and shell.takeOpen("people") == ""
+        shell.open("sites", "S-1")
+        shell.set_permissions(["asset.view"])  # someone else signs in: nothing carries over
+        assert shell.takeOpen("sites") == ""
 
     def test_sections_follow_permissions_and_environment(self, qapp: QApplication) -> None:
         crew = ShellViewModel("gallery")
@@ -117,7 +133,7 @@ class TestViewModels:
         crew.navigate("people")
         assert crew.current != "people"
         production = ShellViewModel("gallery", production=True)
-        production.set_permissions(["user.manage", "site.view"])
+        production.set_permissions(["user.manage", "site.view", "asset.view"])
         assert "gallery" not in [s["key"] for s in production.sections]
         assert production.current == SECTIONS[0].key
 

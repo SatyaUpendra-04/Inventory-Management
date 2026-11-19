@@ -80,13 +80,39 @@ SPACING: MappingProxyType[str, int] = MappingProxyType(
 )
 RADIUS: MappingProxyType[str, int] = MappingProxyType({"sm": 6, "md": 10, "lg": 14, "pill": 999})
 
+# Categorical chart colours, in fixed order (never cycled). Eight hues stepped separately
+# for light and dark surfaces; validated as a set for colour-blind separation between
+# neighbours (adjacent CVD Delta E >= 8.4, normal-vision >= 19.3).
+CHART_LIGHT = (
+    "#2a78d6",
+    "#eb6834",
+    "#1baf7a",
+    "#eda100",
+    "#e87ba4",
+    "#008300",
+    "#6250d6",
+    "#e34948",
+)
+CHART_DARK = (
+    "#3987e5",
+    "#d95926",
+    "#199e70",
+    "#c98500",
+    "#d55181",
+    "#008300",
+    "#9085e9",
+    "#e66767",
+)
+
 MOTION: MappingProxyType[str, Any] = MappingProxyType(
     {
-        "micro": 120,  # hover, press, toggles
-        "standard": 220,  # popovers, list changes, theme cross-fade
-        "page": 350,  # page transitions, sheets
-        # Fast start, gentle settle (cubic-bezier 0.2, 0.0, 0.0, 1.0).
-        "easing": (0.2, 0.0, 0.0, 1.0, 1.0, 1.0),
+        "micro": 140,  # hover, press, toggles
+        "standard": 260,  # popovers, list changes, theme cross-fade
+        "page": 380,  # page transitions, sheets
+        "chart": 900,  # charts drawing themselves in
+        # macOS-like response curve: quick to move, long soft settle, no overshoot
+        # (cubic-bezier 0.32, 0.72, 0, 1).
+        "easing": (0.32, 0.72, 0.0, 1.0, 1.0, 1.0),
         "pressScale": 0.97,
         "hoverLift": 1,
         "springStiffness": 6.0,
@@ -210,6 +236,8 @@ def build_theme(*, dark: bool, accent: str = DEFAULT_ACCENT, high_contrast: bool
                 f"{name}OnSolid": on_solid,
             }
         )
+
+    colors.update({f"chart{i}": c for i, c in enumerate(CHART_DARK if dark else CHART_LIGHT, 1)})
 
     shadow_strength = 2.4 if dark else 1.0
     shadows = {

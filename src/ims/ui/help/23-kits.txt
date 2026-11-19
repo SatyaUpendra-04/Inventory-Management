@@ -1,0 +1,30 @@
+id: kits
+title: Kits
+group: Fleet and maintenance
+order: 23
+pages: equipment
+summary: Group equipment that always travels together so it is booked and checked out in one tick.
+keywords: kit, set, group, bundle, template, drone kit, DGPS set, missing, incomplete, break up
+next: batteries
+---
+A **kit** is a group of equipment that always travels together, for example a drone with its batteries, controller and charger, or a base and rover with their tripods. Booking or checking out a kit takes **everything in it** at once.
+
+## Create a kit (administrators)
+
+1. Open **Equipment** and switch to the `Kits` tab.
+2. Press `New kit`.
+3. Give it a **Code** and a **Name** (for example "Mapping kit 1"), choose its **Home site**, and a **Template**: `Drone kit` or `DGPS set`. The template is a checklist of what such a kit should contain.
+4. Press `Create kit`.
+5. Add equipment: choose an item from the list and press `Add to kit`. Repeat for each item.
+
+The sheet shows **Missing:** followed by anything the template expects but the kit does not have yet.
+
+## Incomplete kits
+
+An incomplete kit can still be booked and checked out, but you get a warning so nothing is forgotten on site.
+
+## Changing a kit
+
+Open it to add or `Remove` items. To get rid of the kit, press `Break up kit…`. The equipment stays registered; only the grouping goes.
+
+=> go:equipment Open Equipment

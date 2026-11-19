@@ -1,0 +1,50 @@
+id: sign-in
+title: Signing in, passwords and your profile
+group: Getting started
+order: 3
+pages: profile
+summary: First sign-in, choosing a password, being locked out, your picture, contact details and pilot certificate.
+keywords: login, log in, sign in, password, forgot, locked, lockout, temporary, profile, picture, photo, certificate, licence, DGCA, sign out, logout, account
+next: first-setup
+---
+## Your first sign-in
+
+An administrator creates your account and gives you a **username** and a **temporary password**, in person or by phone.
+
+1. Type your username and the temporary password, then press `Sign in`.
+2. The app asks you to **choose your own password**. Type the temporary password again, then your new password twice, and press `Save password`.
+3. The app asks for a **profile picture** (PNG or JPEG, up to 5 MB). Press `Choose picture`, pick a photo of your face, and press `Continue`. Your picture helps the team see who has which equipment.
+
+You are now in. Next time you only need your username and your own password.
+
+> note: Usernames do not care about capital letters: "Satya" and "satya" are the same.
+
+## Password rules
+
+The screen shows a live checklist as you type. A password must:
+
+- be at least **12 characters** long;
+- contain a **capital letter**, a **small letter**, a **number** and a **symbol** (such as ! # @ -);
+- not be one character repeated, and not contain your username.
+
+> tip: A short sentence is easy to remember and strong, for example "Keonjhar-Survey-2026!".
+
+## If you type the wrong password
+
+You get **five tries**. After that the app makes you wait before trying again: 1 minute, then 2, then 4, and so on, up to 30 minutes. The screen tells you how long. Waiting is the only way through; it protects your account from guessing.
+
+## If you forget your password
+
+There is no "reset by email". Ask an administrator: they press `Reset password` on your record in **People** and give you a new temporary password. Sign in with it and choose a new one, exactly as on your first sign-in. If you were locked out, an administrator can also press `Unlock`.
+
+## Your profile
+
+Click your name at the bottom of the sidebar, then **My profile**.
+
+- **Picture**: `Change picture`.
+- **Contact number**: change it and press `Save`. Your **employee ID** and **email** can only be changed by an administrator.
+- **DGCA Remote Pilot Certificate** (pilots): shows when it expires. Use `Attach certificate copy` to keep a scan of it in the app. The app warns you 60, 30 and 7 days before it expires; once expired you cannot be the pilot on a check-out.
+- **Password**: type your current password and the new one twice, then press `Change password`.
+- **Sign out**: always sign out on a shared computer.
+
+=> go:profile Open my profile

@@ -65,7 +65,7 @@ Sheet {
                 radius: 4
                 color: (sheet.d.cycleShare || 0) >= 1 ? Theme.colors.dangerSolid
                      : (sheet.d.cycleShare || 0) >= 0.9 ? Theme.colors.warningSolid : Theme.colors.accent
-                Behavior on width { NumberAnimation { duration: Theme.motion.standard; easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing } }
             }
         }
         Repeater {

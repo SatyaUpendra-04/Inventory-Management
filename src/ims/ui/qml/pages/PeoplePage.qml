@@ -46,7 +46,7 @@ Item {
         Txt {
             id: countLabel
             anchors.verticalCenter: parent.verticalCenter
-            text: People.count === People.total ? qsTr("%n people", "", People.total)
+            text: People.count === People.total ? (People.total === 1 ? qsTr("1 person") : qsTr("%1 people").arg(People.total))
                                                 : qsTr("%1 of %2").arg(People.count).arg(People.total)
             muted: true
             variant: "caption"
@@ -101,7 +101,7 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {}
 
-            add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.standard } }
+            add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing } }
 
             delegate: AbstractButton {
                 id: row
@@ -194,4 +194,7 @@ Item {
         target: People
         function onTemporaryPassword(name, username, password) { passwordSheet.show(name, username, password) }
     }
+
+    // Opened from search, an alert or a help link: show that item.
+    OpenTarget { key: "people"; onOpen: function (id) { personSheet.openEdit(id) } }
 }

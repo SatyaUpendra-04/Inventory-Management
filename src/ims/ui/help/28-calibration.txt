@@ -1,0 +1,32 @@
+id: calibration
+title: Calibration and field verification of receivers
+group: Fleet and maintenance
+order: 28
+pages: equipment
+summary: Record lab calibrations and quick field checks for DGPS receivers; a failed result grounds the receiver.
+keywords: calibration, verification, check, control point, GNSS, DGPS, receiver, accuracy, horizontal, vertical, mm, certificate, lab, fail, pass
+next: stock
+---
+DGPS receivers must stay accurate. The app keeps two kinds of record on each receiver:
+
+- **Calibration**: done by a lab or service centre, with a certificate. Recorded by an administrator.
+- **Verification**: a quick field check against a known control point. Anyone in the crew can record one.
+
+## Record one
+
+1. Open the receiver (Equipment, then click it) and scroll to **Calibration and verification**.
+2. Press `Record calibration…` or `Record verification…`.
+3. Set the **Date** and the **Method** (for example "Lab calibration" or "RTK on a control point").
+4. Type the **Lab or service centre**, or the **Control point** you checked against.
+5. Choose the **Result**: `Pass`, `Adjusted, now in tolerance`, or `Fail`.
+6. Type the differences you measured, **Horizontal (mm)** and **Vertical (mm)**.
+7. For a calibration, set **Certificate valid to** and press `Attach certificate`.
+8. For a fail, say **What failed** (required).
+9. Press `Save`.
+
+## What happens
+
+- A **passing calibration** also files its certificate under the receiver's **Documents**, so the receiver can go out until it expires.
+- A **failed** result **grounds the receiver** until a later calibration or verification passes.
+
+=> go:equipment Open Equipment

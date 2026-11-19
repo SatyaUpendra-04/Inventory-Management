@@ -1,0 +1,27 @@
+id: cancel-log
+title: Cancelling a wrong log
+group: Everyday work
+order: 16
+pages: projects
+summary: How a flight or survey log entered wrongly is put right without breaking the hour and cycle counts.
+keywords: mistake, wrong, error, undo, delete log, cancel log, void, correct, fix log, typo, duplicate, logged twice
+next: return
+---
+Flight and survey logs are **never edited or deleted**. Every hour and cycle they added is part of each item's history, and maintenance depends on it. Instead, a wrong log is **cancelled**: it stays visible, crossed out, and everything it added is taken back off.
+
+## Who can do it
+
+Only **administrators** can cancel a log. If you are a pilot or surveyor, tell an administrator which log is wrong and why, then log it again correctly yourself.
+
+## Cancel a log (administrators)
+
+1. Open the project and find the log under **Flights** or **Survey sessions**.
+2. Press `Cancel log…` on that line.
+3. Type **why** it is wrong (for example "Logged twice" or "Wrong drone"). The reason is kept with the log.
+4. Press `Cancel log`.
+
+The log shows as **Cancelled** with the reason, the project totals drop, and the hours, landings and cycles come off the drone, its fitted parts and the batteries.
+
+> note: Cancelling a log does not un-ground an item that the log grounded. Once maintenance has been triggered, an administrator must check the item and sign it off. See [Work orders](help:work-orders).
+
+=> go:projects Open Projects

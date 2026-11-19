@@ -23,8 +23,9 @@ class Section:
 
 
 SECTIONS: tuple[Section, ...] = (
-    Section("dashboard", "Dashboard", "dashboard", "Overview", "PlaceholderPage", 9,
-            "Fleet availability, alerts and utilisation at a glance."),
+    Section("dashboard", "Dashboard", "dashboard", "Overview", "DashboardPage", 0,
+            "Fleet availability, utilisation, risks and stock at a glance.",
+            permission="asset.view"),
     Section("projects", "Projects", "briefcase", "Operations", "ProjectsPage", 0,
             "Mining survey projects, crews, flights and survey results.",
             permission="project.view"),
@@ -48,12 +49,15 @@ SECTIONS: tuple[Section, ...] = (
             permission="user.manage"),
     Section("sites", "Sites", "map-pin", "Organisation", "SitesPage", 0,
             "Stores, mine sites, workshops and offices.", permission="site.view"),
-    Section("reports", "Reports", "chart", "Organisation", "PlaceholderPage", 9,
-            "Pilot, project and fleet reports with exports."),
+    Section("reports", "Reports", "chart", "Organisation", "ReportsPage", 0,
+            "Pilot, surveyor and project reports, forecasts and exports.",
+            permission="report.view"),
     Section("gallery", "Design gallery", "palette", "System", "GalleryPage", 0,
             "Every component in every theme, for review.", dev_only=True),
     Section("settings", "Settings", "sliders", "System", "SettingsPage", 0,
             "Appearance, accessibility and preferences."),
+    Section("help", "Help", "help", "System", "HelpPage", 0,
+            "How to use every part of the app, step by step. Press F1 on any page."),
     Section("profile", "My profile", "user", "System", "ProfilePage", 0,
             "Your picture, contact details, licence and password.", in_sidebar=False),
 )  # fmt: skip
@@ -62,6 +66,8 @@ SECTIONS: tuple[Section, ...] = (
 class ShellViewModel(QObject):
     currentChanged = Signal()  # noqa: N815 (Qt signal name)
     sectionsChanged = Signal()  # noqa: N815
+    # A page was asked to open one of its items (it calls takeOpen to get the id).
+    openRequested = Signal(str)  # noqa: N815
 
     def __init__(
         self, initial: str = "dashboard", *, production: bool = False, parent: QObject | None = None
@@ -73,6 +79,7 @@ class ShellViewModel(QObject):
         self._available: list[Section] = []
         self._recompute()
         self._current = self._pick(initial)
+        self._pending: dict[str, str] = {}  # section -> item to open there
 
     # ------------------------------------------------------------------ helpers
 
@@ -114,6 +121,7 @@ class ShellViewModel(QObject):
     def set_permissions(self, permissions: Iterable[str]) -> None:
         """Shows only the sections the signed-in person may use; returns to the start page."""
         self._permissions = frozenset(permissions)
+        self._pending.clear()  # nothing carries over from the previous person
         self._recompute()
         self.sectionsChanged.emit()
         self._current = self._pick(self._initial)
@@ -124,6 +132,27 @@ class ShellViewModel(QObject):
         if key in self._keys() and key != self._current:
             self._current = key
             self.currentChanged.emit()
+
+    @Slot(str, str)
+    def open(self, key: str, item_id: str) -> None:
+        """Goes to a page and opens one item on it (search results, alerts, help links).
+
+        The page picks the item up with :meth:`takeOpen`, when it loads or, if it is
+        already showing, when ``openRequested`` fires.
+        """
+        if key not in self._keys():
+            return
+        if item_id:
+            self._pending[key] = item_id
+        if key == self._current:
+            self.openRequested.emit(key)
+        else:
+            self.navigate(key)
+
+    @Slot(str, result=str)
+    def takeOpen(self, key: str) -> str:  # noqa: N802
+        """The item waiting to be opened on this page (once), or ``""``."""
+        return self._pending.pop(key, "")
 
     @Slot(int)
     def step(self, delta: int) -> None:

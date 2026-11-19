@@ -20,6 +20,7 @@ from ims.domain.assets.catalogue import ItemType, TrackingMode
 from ims.domain.common.errors import RuleViolation
 from ims.domain.common.ids import CommandId, EntryId, ItemTypeId, LocationId, ProjectId, UserId
 from ims.domain.common.model import UtcDateTime, ValueModel
+from ims.domain.common.text import plural
 
 
 class MovementKind(StrEnum):
@@ -138,14 +139,14 @@ def check_new_movement(
         new_store = current.on_hand_at(movement.location_id) + movement.store_delta
         if new_store < 0:
             problems.append(
-                f"only {current.on_hand_at(movement.location_id)} {item_type.name}(s) "
+                f"only {plural(current.on_hand_at(movement.location_id), item_type.name)} "
                 "are in this store"
             )
         if movement.project_id is not None:
             outstanding = current.outstanding_with(movement.project_id)
             if outstanding + movement.project_delta < 0:
                 problems.append(
-                    f"the project only has {outstanding} {item_type.name}(s) outstanding"
+                    f"the project only has {plural(outstanding, item_type.name)} outstanding"
                 )
     if problems:
         raise RuleViolation(problems)

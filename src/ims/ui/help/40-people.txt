@@ -1,0 +1,41 @@
+id: people
+title: People and accounts
+group: Organisation
+order: 40
+roles: admin
+pages: people
+summary: Add pilots, surveyors and administrators, give them their first password, reset, unlock, deactivate and remove.
+keywords: people, user, users, staff, add person, new user, account, role, admin, pilot, surveyor, temporary password, reset password, unlock, locked, deactivate, reactivate, remove, licence, certificate, DGCA
+next: sites
+---
+Everyone who uses the app has their own account. The **People** page lists them, with their role, contact details, licence and account state.
+
+## Add a person
+
+1. Press `Add person`.
+2. Type their **Full name**, a **Username** (for example their first name), **Employee ID**, **Work email** and **Contact number**.
+3. Choose the **Role**: Administrator, Pilot or Surveyor.
+4. For a **pilot**, the **DGCA Remote Pilot Certificate** is required: type the **Certificate number** and when it is **Valid until**, and use `Attach certificate copy` for a scan. It is optional for other roles.
+5. Press `Add person`.
+
+A **temporary password** appears **once**. Give it to them in person or by phone, together with their username. They choose their own password when they first sign in.
+
+> warning: The temporary password is shown only once. If you lose it, open the person and press `Reset password` to make a new one.
+
+## Look after an account
+
+Click a person to open their record.
+
+- **Edit** details and press `Save changes`.
+- `Reset password`: makes a new temporary password, for someone who forgot theirs.
+- `Unlock`: lets someone locked out by wrong passwords try again straight away.
+- `Deactivate`: they can no longer sign in (for example someone on long leave). `Reactivate` undoes it.
+- `Remove…`: for someone who has left. They can no longer sign in, but **their history is kept** in every log and report.
+
+> note: The app always keeps at least one active administrator. You cannot remove, deactivate or change the role of the last one.
+
+## Certificates
+
+The **Licence** column shows each pilot's certificate: valid, expiring (amber) or expired (red). You get alerts 60, 30 and 7 days before it expires. A pilot with an expired certificate cannot be the pilot on a check-out until a new date is entered here.
+
+=> go:people Open People

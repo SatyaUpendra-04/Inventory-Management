@@ -696,6 +696,7 @@ class ProjectsViewModel(QObject):
                 ppk_base_id=AssetId(base) if base else None,
                 media_ids=[AssetId(m) for m in _ids(fields.get("mediaIds"))],
                 notes=text(fields, "notes"),
+                images=_int(fields.get("images"), "Images"),
             )
 
         self._run(work, "Flight logged")

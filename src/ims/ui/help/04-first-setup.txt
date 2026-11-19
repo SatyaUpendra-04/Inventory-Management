@@ -1,0 +1,28 @@
+id: first-setup
+title: Setting up the app for the first time
+group: Getting started
+order: 4
+roles: admin
+summary: A checklist for administrators: from an empty app to the first job, in the right order.
+keywords: setup, set up, install, first time, begin, checklist, onboarding, administrator, empty
+next: projects
+---
+When the app is opened for the very first time it asks you to **create the first administrator**: full name, username, employee ID, contact number, work email and a password. That account is yours. After it, follow this checklist **in order**: each step needs the one before it.
+
+## The checklist
+
+1. **Add your sites.** Every store, mine site, workshop and office. Equipment and GCP banners must belong to a site, so this comes first. See [Sites](help:sites).
+2. **Add your people.** Pilots (with their DGCA certificate number and expiry date), surveyors and other administrators. Each gets a temporary password to give them. See [People](help:people).
+3. **Register your equipment.** Drones, parts, batteries, receivers, controllers, accessories. Enter the usage so far for anything that is not new. The quickest way is to fill in the Excel template and import it, with the UIN, insurance and calibration details in the same rows. See [Importing equipment from Excel](help:import-equipment) or [Registering equipment](help:equipment).
+4. **Add the documents.** For every drone: its **UIN** and **third-party insurance**. For every receiver: its **calibration certificate**. Without them the item cannot go out. See [Documents](help:documents).
+5. **Fit parts to drones** (motors, propellers, antennas, cameras) so their hours are counted with the drone. See [Fitted parts](help:fitted-parts).
+6. **Build kits** if equipment usually travels together. See [Kits](help:kits).
+7. **Receive your GCP banners** into a store and set a reorder level. See [GCP banner stock](help:stock).
+8. **Check the maintenance programme and battery limits** against the manufacturers' manuals. Starting values are already filled in. See [Maintenance](help:maintenance) and [Batteries](help:batteries).
+9. **Print QR labels** and stick them on the equipment. See [Registering equipment](help:equipment).
+
+You are ready for the first job: [create a project](help:projects).
+
+> tip: Make at least one more person an administrator. The app always keeps one active administrator, but if that person is away nobody can approve bookings or sign off maintenance.
+
+=> go:sites Start with Sites

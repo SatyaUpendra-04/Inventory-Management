@@ -26,11 +26,13 @@ from ims.application.batteries import BatteryService
 from ims.application.calibration import CalibrationService
 from ims.application.catalogue import CatalogueService
 from ims.application.deployments import DeploymentService
+from ims.application.equipment_import import EquipmentImportService
 from ims.application.field_logs import FieldLogService
 from ims.application.kits import KitService
 from ims.application.maintenance import MaintenanceService
 from ims.application.projects import ProjectService
 from ims.application.registry import RegistryService
+from ims.application.reports import ReportService
 from ims.application.reservations import ReservationService
 from ims.application.runner import CommandRunner
 from ims.application.sites import SiteService
@@ -54,13 +56,15 @@ def build_services(data_dir: Path) -> tuple[Services, Callable[[], None]]:
     accounts = AccountService(
         storage, LocalAuthProvider(SqliteCredentialStore(engine)), files, users, runner, clock
     )
+    assets = AssetService(storage, runner, clock)
+    registry = RegistryService(storage, runner, clock, files)
     services = Services(
         accounts=accounts,
         users=users,
         sites=SiteService(storage, runner, clock),
         catalogue=CatalogueService(storage, runner),
-        assets=AssetService(storage, runner, clock),
-        registry=RegistryService(storage, runner, clock, files),
+        assets=assets,
+        registry=registry,
         kits=KitService(storage, runner, clock),
         stock=StockService(storage, runner, clock),
         projects=ProjectService(storage, runner, clock),
@@ -71,6 +75,8 @@ def build_services(data_dir: Path) -> tuple[Services, Callable[[], None]]:
         batteries=BatteryService(storage, runner, clock),
         calibration=CalibrationService(storage, runner, clock, files),
         alerts=AlertService(storage, clock),
+        reports=ReportService(storage, clock),
+        equipment_import=EquipmentImportService(storage, assets, registry),
         clock=clock,
     )
     return services, engine.dispose

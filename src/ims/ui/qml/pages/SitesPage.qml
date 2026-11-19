@@ -20,7 +20,7 @@ Item {
         Txt {
             anchors.verticalCenter: parent.verticalCenter
             width: toolbar.width - (addButton.visible ? addButton.width + Theme.space.sm : 0)
-            text: qsTr("%n sites", "", Sites.count)
+            text: (Sites.count === 1 ? qsTr("1 site") : qsTr("%1 sites").arg(Sites.count))
             muted: true
             variant: "caption"
         }
@@ -121,4 +121,7 @@ Item {
     }
 
     SiteSheet { id: siteSheet }
+
+    // Opened from search, an alert or a help link: show that item.
+    OpenTarget { key: "sites"; onOpen: function (id) { siteSheet.openEdit(id) } }
 }

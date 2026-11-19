@@ -1,0 +1,32 @@
+id: my-work
+title: Your projects (pilots and surveyors)
+group: Everyday work
+order: 11
+roles: crew
+pages: projects
+summary: Where to find the jobs you are on, what you did on each, and what to do next.
+keywords: my projects, assigned, completed, my work, my flights, your part, crew, pilot, surveyor, job
+next: reservations
+---
+Open **Projects** in the sidebar. You see only the projects that involve you.
+
+## Assigned and Completed
+
+- **Assigned**: open projects where you are the chief pilot or lead surveyor, are in the crew that took equipment out, or appear on a flight or survey log. Active projects come first.
+- **Completed**: projects you worked on that an administrator has marked completed.
+- **All**: both together.
+
+Each row shows **Your role** on the job and **Your work**: your flights and flight time, or your survey sessions and hours.
+
+## On the project sheet
+
+Click a project to open it. The **Your part** box at the top sums up what you did. Below it you can:
+
+- `Reserve equipment` for the job's dates (an administrator approves it). See [Reserving equipment](help:reservations).
+- `Check out equipment` when you leave. See [Checking equipment out](help:checkout).
+- `Log flight` after each flight and `Log survey` after each survey session. See [Logging flights](help:log-flight).
+- `Return…` when you are back. See [Returning equipment](help:return).
+
+> note: If a project you are working on is missing, ask the administrator to name you as chief pilot or lead surveyor, or to add you to the crew at check-out.
+
+=> go:projects Open Projects

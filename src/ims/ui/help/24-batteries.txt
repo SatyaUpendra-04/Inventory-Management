@@ -1,0 +1,60 @@
+id: batteries
+title: Batteries
+group: Fleet and maintenance
+order: 24
+pages: batteries
+summary: Cycles, health, checks, storage charge and the limits that ground a worn-out battery.
+keywords: battery, batteries, LiPo, cycles, charge, health, resistance, cell imbalance, swelling, puffed, damage, storage charge, retire, limit, charger
+next: maintenance
+---
+Every battery has its own life story, wherever it is used. The **Batteries** page shows every drone, receiver and controller battery with its cycles, health and condition.
+
+## How cycles are counted
+
+- **Drone flight batteries** get a cycle each time they are ticked on a flight log.
+- **Receiver and controller batteries** get cycles from survey sessions, and you can log extra charging with `Log charge cycles…`.
+- Cycles are **never reset**, not even after servicing. A battery's history is always complete.
+
+## Health
+
+- **Measured** health is the health % you type when you record a check (most chargers or LiPo checkers show it).
+- With no measurement, the app shows an **estimated** health from the cycles, clearly marked as an estimate. An estimate never grounds a battery on its own.
+
+## Record a check
+
+Do this regularly, and always if a battery looks or feels wrong.
+
+1. Open **Batteries** and click the battery.
+2. Press `Record check…`.
+3. Fill in what you measured: **Health %**, **Resistance (mΩ)**, **Cell imbalance (mV)**, and whether you **Left at** storage charge.
+4. Tick **Swelling** or **Damage** if you see any, and **describe it** (required).
+5. Press `Save check`.
+
+## Log charge cycles (receiver and controller batteries)
+
+Open the battery, press `Log charge cycles…`, type the number of **Charge cycles**, and press `Log cycles`.
+
+## When a battery is grounded
+
+A battery is **grounded automatically**, and cannot go out, when:
+
+- it reaches its **cycle limit**;
+- its **measured** health falls **below the health limit**;
+- a check records **swelling or damage**.
+
+> warning: A swollen LiPo battery is a fire risk. Do not charge or fly it. Record the check, then store it safely away from other equipment and dispose of it properly.
+
+## Conditions you will see
+
+- **OK**: fine.
+- **Storage charge due**: idle too long; charge or discharge it to storage level and record a check.
+- **Near cycle limit**: plan a replacement.
+- **Retire** / **Unsafe**: grounded; do not use.
+
+Use the `Need attention` filter to see just these.
+
+## Limits (administrators)
+
+Switch to the `Limits` tab. For each kind of battery set the **Cycle limit**, the **Health limit %** and the **Storage reminder (days)**, then press `Save`. The starting values are 200 cycles / 70% / 14 days for drone packs and 500 cycles / 70% / 30 days for receiver and controller batteries. Set them from each manufacturer's datasheet.
+
+=> go:batteries Open Batteries

@@ -14,7 +14,7 @@ GateFrame {
         id: username
         width: parent.width
         label: qsTr("Username")
-        placeholder: qsTr("e.g. skumar")
+        placeholder: qsTr("e.g. Satya")
         iconName: "user"
         field.focus: true
         onAccepted: password.field.forceActiveFocus()

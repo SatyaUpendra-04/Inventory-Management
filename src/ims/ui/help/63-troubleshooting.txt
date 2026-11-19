@@ -1,0 +1,66 @@
+id: troubleshooting
+title: Something is not working: answers
+group: Answers
+order: 63
+summary: The questions people ask most, with the exact fix for each.
+keywords: problem, help, why, cannot, can't, won't, not working, error, red message, blocked, refused, grounded, missing, greyed out, disabled, FAQ, questions, stuck
+next: glossary
+---
+## "I cannot sign in"
+
+- Check the username (capital letters do not matter) and the password (they do).
+- After five wrong tries you must **wait**; the screen says how long. An administrator can press `Unlock` on your record in **People**.
+- Forgot the password? An administrator presses `Reset password` and gives you a new temporary one. See [Signing in](help:sign-in).
+
+## "A page I need is not in the sidebar"
+
+Pages depend on your role. Pilots and surveyors do not see People or Reports. If you need more access, ask an administrator to change your role.
+
+## "A button is missing or greyed out"
+
+- Some buttons are for **administrators only** (for example `Register asset`, `Approve and book`, `Sign off: return to service`).
+- A greyed-out main button usually means something required is not filled in yet: look for an empty field, or an empty list such as "No drone in this deployment".
+
+## "The app will not let this item go out"
+
+The check-out list says why, line by line, with the item's tag. The common reasons and fixes:
+
+- **Grounded**: open the item and read its **Maintenance** section and **Status history** for the reason. Fix it through a work order. See [Maintenance](help:maintenance).
+- **Missing or expired document**: add the UIN, insurance or calibration certificate. See [Documents](help:documents).
+- **Already out / in maintenance**: return it first, or pick another item.
+- **Booked for another project**: pick another item, or ask an administrator to change that booking.
+- **No licensed pilot**: add a pilot whose DGCA certificate is valid on that day.
+
+## "Return to service is refused"
+
+Something still grounds the item. The message lists what: an overdue task, an open defect, a battery at its limit, a failed calibration. Deal with each, then try again. See [Work orders](help:work-orders).
+
+## "I logged a flight or session wrongly"
+
+Ask an administrator to cancel it with a reason, then log it again. See [Cancelling a wrong log](help:cancel-log).
+
+## "A project will not complete, cancel or delete"
+
+- Equipment is still **out** on it: return it first.
+- It still has **reservations** holding equipment: cancel them on the Reservations page first.
+- A project with any check-out in its history cannot be removed; complete or cancel it instead.
+
+## "A site will not delete"
+
+Something still uses it: banners, equipment or kits whose home it is, or an open project. The message names them. Move them, or set the site's status to inactive.
+
+## "A red message appeared in a sheet"
+
+The sheet stays open and **nothing was saved**. Read the message, fix the field it names, and press the button again.
+
+## "It says someone else changed this"
+
+Another person saved the same thing a moment before you. Close the sheet, open it again to see their change, and redo yours.
+
+## "The numbers on the dashboard look wrong"
+
+Figures come from the logs. A missing or wrong flight log, an item registered without its earlier usage, or a return not yet recorded are the usual causes. The dashboard refreshes every minute; switching page and back refreshes it at once.
+
+## Still stuck?
+
+Note what you were doing and the exact message, and tell an administrator.

@@ -9,8 +9,8 @@ Sheet {
     width: Math.min(720, parent ? parent.width - 64 : 720)
     title: qsTr("Alerts")
     subtitle: Alerts.alerts.length === 0 ? qsTr("Nothing needs attention.")
-              : Alerts.urgentCount ? qsTr("%n need(s) action now", "", Alerts.urgentCount)
-                                   : qsTr("%n thing(s) to keep an eye on", "", Alerts.alerts.length)
+              : Alerts.urgentCount ? (Alerts.urgentCount === 1 ? qsTr("1 needs action now") : qsTr("%1 need action now").arg(Alerts.urgentCount))
+                                   : (Alerts.alerts.length === 1 ? qsTr("1 thing to keep an eye on") : qsTr("%1 things to keep an eye on").arg(Alerts.alerts.length))
 
     function show() {
         Alerts.refresh()
@@ -52,7 +52,12 @@ Sheet {
                         hoverEnabled: true
                         focusPolicy: Qt.StrongFocus
                         Accessible.name: modelData.title + ": " + modelData.message
-                        onClicked: { Shell.navigate(modelData.section); sheet.close() }
+                        // Straight to the item the alert is about, where there is one.
+                        onClicked: {
+                            if (modelData.assetId) Shell.open(modelData.category === "battery" ? "batteries" : "equipment", modelData.assetId)
+                            else Shell.navigate(modelData.section)
+                            sheet.close()
+                        }
                         background: Rectangle {
                             radius: Theme.radius.sm
                             color: item.hovered ? Theme.colors.elementHover : Theme.colors.element

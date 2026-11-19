@@ -31,10 +31,13 @@ Rectangle {
         color: Theme.colors.divider
     }
 
+    // Top strip behind the window buttons and brand: drag here to move the window.
+    WindowDragArea { width: parent.width; height: brand.y + brand.height + Theme.space.sm }
+
     Row {
         id: brand
         x: Theme.space.md
-        y: Theme.space.md
+        y: 44  // below the window buttons
         spacing: Theme.space.sm
         Rectangle {
             width: 34

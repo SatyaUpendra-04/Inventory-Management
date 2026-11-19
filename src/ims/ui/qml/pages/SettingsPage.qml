@@ -241,7 +241,7 @@ Flickable {
                 spacing: 4
                 SectionHeader { width: parent.width; title: qsTr("About") }
                 Txt { text: qsTr("Inventory Management %1 · %2").arg(AppVersion).arg(AppEnvironment); muted: true }
-                Txt { text: qsTr("Keyboard: Ctrl+, opens Settings · Ctrl+Shift+L switches light and dark"); muted: true; variant: "caption" }
+                Txt { text: qsTr("Keyboard: F1 help for this page · Ctrl+K search · Ctrl+, Settings · Ctrl+Shift+L light and dark · F11 full screen"); muted: true; variant: "caption" }
             }
         }
     }

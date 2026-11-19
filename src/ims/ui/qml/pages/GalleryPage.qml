@@ -323,13 +323,13 @@ Flickable {
                             spacing: 4
                             model: ListModel { id: rows; ListElement { label: "BAT-0114" } ListElement { label: "BAT-0121" } }
                             add: Transition {
-                                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.standard }
+                                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
                                 NumberAnimation { property: "scale"; from: Theme.reducedMotion ? 1 : 0.92; to: 1; duration: Theme.motion.standard; easing.type: Easing.OutBack }
                             }
-                            remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.motion.standard } }
+                            remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing } }
                             displaced: Transition {
-                                NumberAnimation { property: "y"; duration: Theme.motion.standard; easing.type: Easing.OutCubic }
-                                NumberAnimation { properties: "opacity,scale"; to: 1; duration: Theme.motion.standard }
+                                NumberAnimation { property: "y"; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
+                                NumberAnimation { properties: "opacity,scale"; to: 1; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
                             }
                             delegate: Rectangle {
                                 required property string label

@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -79,3 +80,25 @@ def test_missing_and_stale_delete(app: App) -> None:
     app.sites.update(app.ctx(app.admin), site_id, 1, notes="changed")
     with pytest.raises(ConflictError):
         app.sites.delete(app.ctx(app.admin), site_id, 1)
+
+
+def test_cannot_delete_a_site_still_in_use(app: App) -> None:
+    from tests.application.test_operations import TYPES
+
+    site_id = app.sites.create(app.ctx(app.admin), **STORE)
+    asset = app.assets.register(
+        app.ctx(app.admin), item_type_id=TYPES["TRIPOD"].id, asset_tag="TRP-0001",
+        home_site_id=site_id,
+    )  # fmt: skip
+    with pytest.raises(RuleViolation, match="home site of 1 item of equipment"):
+        app.sites.delete(app.ctx(app.admin), site_id, 1)
+    project = app.projects.create(
+        app.ctx(app.admin),
+        code="PRJ-MS-2611",
+        name="Pit",
+        site_id=site_id,
+        starts_on=date(2026, 11, 8),
+    )
+    with pytest.raises(RuleViolation, match="site of 1 open project"):
+        app.sites.delete(app.ctx(app.admin), site_id, 1)
+    assert asset and project

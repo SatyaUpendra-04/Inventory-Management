@@ -124,6 +124,9 @@ def test_screenshots_of_key_pages(ui: UiContext, mode: str, high_contrast: bool)
         "reservations",
         "maintenance",
         "batteries",
+        "dashboard",
+        "reports",
+        "help",
     ):
         ui.shell.navigate(key)
         settle(ui, 600)

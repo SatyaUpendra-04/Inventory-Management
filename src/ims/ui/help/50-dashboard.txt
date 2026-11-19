@@ -1,0 +1,33 @@
+id: dashboard
+title: The dashboard
+group: Reports
+order: 50
+pages: dashboard
+summary: What every figure and chart on the dashboard means, and where it takes you.
+keywords: dashboard, overview, home, charts, availability, utilisation, fleet status, pie, donut, risk, bookings, flight hours
+next: reports
+---
+The **Dashboard** is the first page you see. It answers "how is the fleet doing today?" at a glance. It refreshes itself every minute while it is open. Click any figure or chart's `Open` link to go to the page behind it.
+
+## The four figures at the top
+
+- **Available now**: the share of equipment in store and fit to go out right now.
+- **Flight time, last 30 days**: total flying across all projects, with how many projects are active.
+- **Drones and receivers used**: the share of drones and receivers used at least once in the last 30 days. A low figure means equipment is sitting idle.
+- **GCP banners free**: banners not booked, and about how many days they will last at the current rate of use.
+
+## The three charts
+
+Point at a slice (or its line in the legend) to see its exact numbers in the middle of the ring.
+
+- **Fleet status**: every item is in exactly one state: **Available**, **Out on projects**, **In maintenance**, **Grounded** or **Other** (for example limited and not in store). An item that any rule would stop at check-out counts as grounded, even before it has been formally grounded.
+- **Fleet by kind**: how many drones, batteries, receivers, data cards and so on you have. Small groups are combined into **Other**.
+- **Alerts by area**: what the alerts are about (maintenance, batteries, documents, and so on). The middle shows how many are urgent.
+
+## Below the charts
+
+- **Flight hours by month**: the last twelve months. Point at a bar for its exact hours.
+- **Highest risk**: the items most likely to cause trouble soon, with a score from 0 to 100 and the reason. See [Reports](help:reports) for how the score is worked out.
+- **Bookings, next two weeks**: reservations starting soon, including requests waiting for approval.
+
+=> go:dashboard Open the Dashboard

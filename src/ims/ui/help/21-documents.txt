@@ -1,0 +1,39 @@
+id: documents
+title: Documents: UIN, insurance and certificates
+group: Fleet and maintenance
+order: 21
+roles: admin
+pages: equipment
+summary: Which documents each item needs before it can go out, how to add them, and what happens when they expire.
+keywords: document, UIN, Digital Sky, insurance, type certificate, calibration certificate, scan, expiry, expired, expiring, valid until, compliance, paperwork
+next: fitted-parts
+---
+Some equipment may only be used with current paperwork. The app keeps the paperwork with the item and **will not let it go out** without it.
+
+## What each item needs
+
+- **Drone airframes**: a **UIN (Digital Sky)** and current **Third-party insurance**.
+- **DGPS receivers and PPK bases**: a current **Calibration certificate**.
+- Other kinds of item need no documents, but you may keep any **Other document** (for example a purchase invoice) with them.
+
+A drone can also hold its **Type certificate**.
+
+## Add a document
+
+1. Open the item (Equipment, then click it) and scroll to **Documents**.
+2. Choose the kind of document.
+3. Type the **Number / reference** printed on it, and the **Issued by** and **Issued on** details if you have them.
+4. Set **Valid until**. Insurance and calibration certificates must have one.
+5. Press `Attach scan` and choose the PDF or photo of the document, so anyone can see it later.
+6. Press `Add document`.
+
+## Expiry
+
+- **Within 30 days** of expiry the document shows as **Expiring** (amber): the item can still go out, and you get an alert.
+- **After** the expiry date it shows as **Expired** (red): the item **cannot be checked out** until a new document is added.
+
+> tip: When you renew insurance or calibration, just add the new document. The newest valid one counts; the old one stays as history.
+
+> note: Recording a passing calibration on a receiver files its certificate here for you. See [Calibration](help:calibration).
+
+=> go:equipment Open Equipment

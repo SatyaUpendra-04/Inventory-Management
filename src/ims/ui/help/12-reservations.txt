@@ -1,0 +1,50 @@
+id: reservations
+title: Reserving equipment
+group: Everyday work
+order: 12
+pages: reservations
+summary: Book equipment, kits and GCP banners for a project's dates so nobody else takes them, and read the clash check.
+keywords: reserve, reservation, book, booking, request, approve, approval, reject, cancel, calendar, clash, conflict, double booking, week
+next: checkout
+---
+A **reservation** books equipment for a project's dates. Once it is approved, nobody else can book or take those items on those days. Reserving is optional, but it is the only way to be sure the equipment is there when you need it.
+
+## Make a reservation
+
+1. Open **Reservations** and press `Reserve equipment`, or press `Reserve equipment` on the project's sheet.
+2. Choose the **Project**.
+3. Pick the **First day** and **Last day** (at most 180 days).
+4. Tick the **Kits** you need. Everything in a kit is booked together.
+5. Tick any **More equipment**. Use `Filter` to narrow the list by typing a tag or name.
+6. If you need GCP banners, choose the store under **GCP banners from** and type **How many**.
+7. Read the **check** that appears at the bottom (see below).
+8. Press `Book` (administrators) or `Send request` (pilots and surveyors).
+
+## Reading the check
+
+As you choose, the app checks everything against the dates and lists it in two kinds:
+
+- **Clashes (red)** stop the booking. For example: the item is already booked for another project on those days, or it is retired. Change the dates or pick other equipment.
+- **Things to sort out (amber)** do not stop the booking but need attention before the job. For example: the drone's insurance expires before the last day, maintenance falls due during the job, a kit is incomplete, another request also wants the item, or the GCP store would drop below its reorder level.
+
+When the list says `No clashes`, you are clear.
+
+## What happens next
+
+- An **administrator's** booking is confirmed straight away.
+- A **pilot's or surveyor's** request waits for an administrator. The administrator gets an alert, opens it, and presses `Approve and book` or `Reject…` (with a reason you can read).
+- If two approvals race for the same item, only one wins; the other books nothing and shows why. Double-booking is impossible.
+
+## Cancelling
+
+Open the reservation and press `Cancel reservation…`. The person who asked, or an administrator, can cancel.
+
+## When the crew leaves
+
+Open the approved reservation and press `Check out now`. The check-out sheet opens with the project, kits, equipment and GCP banners already filled in. Add the crew and press `Check out`. See [Checking equipment out](help:checkout).
+
+## The calendar
+
+Switch to `Calendar` at the top of the page to see four weeks at a glance, `By equipment` or `By project`. Bars show what is **Booked**, **Requested** and **Out on a project**. Use `Previous week`, `This week` and `Next week` to move.
+
+=> go:reservations Open Reservations

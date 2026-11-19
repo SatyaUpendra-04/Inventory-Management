@@ -1,0 +1,34 @@
+id: return
+title: Returning equipment
+group: Everyday work
+order: 17
+pages: deployments
+summary: Bring equipment back from a project, record its condition, and account for every GCP banner.
+keywords: return, bring back, check in, back from site, drone, receiver, kit, equipment, condition, damaged, broken, defect, GCP back, used, left on site
+next: equipment
+---
+When the crew is back, **return** the deployment. This puts the equipment back in store, records its condition, and counts the GCP banners.
+
+## Return a deployment
+
+1. Open **Deployments** and click the deployment, or press `Return…` on it in the project's sheet.
+2. For **each item**, choose how it came back:
+   - `Returned OK`: fine.
+   - `Returned with a defect`: usable but something is wrong (for example a loose clamp). It becomes **Limited** and a defect is reported.
+   - `Returned damaged`: not safe to use. It is **grounded** and sent to maintenance, and a defect is reported.
+3. For a defect or damage, **describe it** in the box that appears. This is required, so the person fixing it knows what to look for.
+4. Under **GCP banners**, type how many were **Brought back** and choose the store they are **Returned to**. The rest are counted as **used or left on site**; the sheet shows the sum so you can check it.
+5. Set the date it was **Returned on** and press `Return everything`.
+
+> warning: Be honest about condition. A return can only make an item's status worse, never better: a grounded item stays grounded until maintenance signs it off.
+
+## What happens next
+
+- Every item goes back **in store** (damaged items go **to maintenance**).
+- Defects appear on the **Maintenance** page for an administrator to assess. See [Defects](help:defects).
+- The GCP banners brought back are added to the chosen store; the rest are recorded against the project.
+- Once nothing is out, an administrator can mark the project **Completed**.
+
+> note: Everything in a deployment is returned together. If one item has to stay on site, return the deployment and check that item out again to the same project.
+
+=> go:deployments Open Deployments

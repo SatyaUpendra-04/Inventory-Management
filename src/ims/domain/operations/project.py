@@ -12,6 +12,7 @@ from pydantic import Field, field_validator, model_validator
 from ims.domain.common.errors import InvalidTransition, RuleViolation
 from ims.domain.common.ids import LocationId, ProjectId, UserId
 from ims.domain.common.model import UtcDateTime, VersionedRecord
+from ims.domain.common.text import plural
 from ims.domain.identity.user import User
 
 _CODE = re.compile(r"^PRJ-[A-Z0-9-]{2,20}$")
@@ -84,7 +85,7 @@ def check_transition(project: Project, new_status: ProjectStatus, *, open_deploy
     if new_status in {ProjectStatus.COMPLETED, ProjectStatus.CANCELLED} and open_deployments:
         raise InvalidTransition(
             "Return all equipment from this project before closing it "
-            f"({open_deployments} deployment(s) still out)."
+            f"({plural(open_deployments, 'deployment')} still out)."
         )
 
 

@@ -11,6 +11,7 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 from ims.domain.assets.catalogue import TrackingMode, default_item_type_id
 from ims.domain.common.errors import DomainError, RuleViolation
 from ims.domain.common.ids import ItemTypeId, LocationId
+from ims.domain.common.text import plural
 from ims.domain.stock.ledger import MovementKind
 from ims.ui.app_services import Services
 from ims.ui.models.dict_list import DictListModel
@@ -302,7 +303,7 @@ class StockViewModel(QObject):
             self.saved.emit(
                 "Stocktake recorded: every store matches"
                 if not changed
-                else f"Stocktake recorded: {changed} store(s) adjusted"
+                else f"Stocktake recorded: {plural(changed, 'store')} adjusted"
             )
             self.refresh()
 

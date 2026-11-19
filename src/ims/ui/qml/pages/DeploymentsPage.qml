@@ -26,7 +26,7 @@ Item {
         }
         Txt {
             anchors.verticalCenter: parent.verticalCenter
-            text: qsTr("%n deployment(s) out", "", Deployments.outCount)
+            text: (Deployments.outCount === 1 ? qsTr("1 deployment out") : qsTr("%1 deployments out").arg(Deployments.outCount))
             muted: true
         }
         Item { width: Math.max(0, toolbar.width - x - newButton.width - Theme.space.sm); height: 1 }

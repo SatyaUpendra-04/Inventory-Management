@@ -1,0 +1,30 @@
+id: log-survey
+title: Logging survey sessions
+group: Everyday work
+order: 15
+pages: projects
+summary: Record each DGPS session: method, base and rovers, hours, area, points and fix rate.
+keywords: survey, session, DGPS, GNSS, RTK, PPK, static, base, rover, controller, area, hectares, points, fix rate, surveyor log
+next: cancel-log
+---
+Log each **survey session** when it ends. It adds hours to the receivers and controller, counts battery cycles, and feeds the surveyor and project reports.
+
+## Log a session
+
+1. Open the project and press `Log survey`.
+2. Choose the **Deployment**, the date it was **Surveyed on** and the **Surveyor**.
+3. Choose the **Method**: `RTK`, `PPK` or `Static`.
+4. Choose the **Base** receiver, or `No base (network RTK)` if you used a correction network.
+5. Choose the **Controller** if one was used.
+6. Tick the **Rovers**. The same receiver can be the base one day and a rover the next; just pick its role for this session.
+7. Type the **Hours**, the **Area (ha)**, the number of **Points** and the **Fix rate (%)** (the share of points with a fixed solution).
+8. Tick the **Receiver and controller batteries used**.
+9. Add notes if needed and press `Log session`.
+
+> tip: The fix rate is averaged in the reports. A low fix rate on a project is a quick sign that the data needs checking.
+
+## Made a mistake?
+
+An administrator cancels the wrong session and you log it again. See [Cancelling a wrong log](help:cancel-log).
+
+=> go:projects Open Projects

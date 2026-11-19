@@ -19,6 +19,6 @@ Rectangle {
     visible: opacity > 0
 
     Behavior on opacity {
-        NumberAnimation { duration: Theme.motion.micro }
+        NumberAnimation { duration: Theme.motion.micro; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
     }
 }

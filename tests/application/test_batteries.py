@@ -284,3 +284,13 @@ class TestAlerts:
         assert any(a.message.startswith("Your DGCA pilot certificate expires") for a in pilot)
         assert not any(a.category == "reservation" for a in pilot)  # only approvers
         assert not any("Waiting for assessment" in a.message for a in pilot)
+
+
+def test_a_battery_registered_past_its_limit_is_grounded_at_once(app: App, fleet: Fleet) -> None:
+    from ims.domain.assets.status import Serviceability, replay
+
+    worn = battery_with_cycles(app, "BAT-0099", 201)
+    status = replay(app.storage.status_events.for_asset(worn))
+    assert status.serviceability is Serviceability.UNSERVICEABLE
+    fresh = battery_with_cycles(app, "BAT-0098", 12)
+    assert replay(app.storage.status_events.for_asset(fresh)).serviceability.value == "serviceable"

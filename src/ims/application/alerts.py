@@ -18,6 +18,7 @@ from ims.domain.assets.documents import AssetDocument, compliance_problems
 from ims.domain.assets.status import Serviceability, replay
 from ims.domain.batteries import BatteryCondition
 from ims.domain.common.ids import AssetId
+from ims.domain.common.text import plural
 from ims.domain.identity.roles import Permission, Role
 from ims.domain.maintenance.defects import DefectState
 from ims.domain.maintenance.programme import DueState
@@ -249,7 +250,7 @@ class AlertService:
                         "info",
                         "reservation",
                         "Reservations",
-                        f"{len(waiting)} request(s) waiting for approval",
+                        f"{plural(len(waiting), 'request')} waiting for approval",
                         "reservations",
                     )
                 )

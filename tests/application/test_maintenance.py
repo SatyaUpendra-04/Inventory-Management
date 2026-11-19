@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from ims.application.ledgers import append_usage
 from ims.domain.assets.catalogue import Meter
 from ims.domain.assets.status import Custody, Serviceability
 from ims.domain.common.errors import InvalidTransition, PermissionDenied, RuleViolation
@@ -17,6 +18,7 @@ from ims.domain.maintenance.defects import DefectState
 from ims.domain.maintenance.programme import DueState, MaintenanceTask
 from ims.domain.maintenance.work_orders import WorkOrderState
 from ims.domain.operations.deployment import ReturnCondition, ReturnLine
+from ims.domain.usage.ledger import UsageSource
 from tests.application.conftest import App
 from tests.application.test_operations import TODAY, TYPES, Fleet, make_compliant, status
 
@@ -147,14 +149,31 @@ class TestAutomaticGrounding:
             app.maintenance.ground_overdue(app.ctx(app.pilot))
 
     def test_life_limited_fitted_parts_block_the_airframe(self, app: App, fleet: Fleet) -> None:
+        def motor(tag: str, hours: int) -> AssetId:
+            return app.assets.register(
+                app.ctx(app.admin), item_type_id=TYPES["MOTOR"].id, asset_tag=tag,
+                serial_number=f"SN-{tag}", opening_balances={Meter.HOURS: Decimal(hours)},
+            )  # fmt: skip
+
+        # Registered already past its life limit: grounded at once, so it cannot be fitted.
+        worn_out = motor("MOT-0008", 600)
+        assert status(app, worn_out)[0] is Serviceability.UNSERVICEABLE
+        with pytest.raises(RuleViolation, match="grounded or retired components"):
+            app.registry.install(app.ctx(app.admin), worn_out, fleet.drone, "Motor 1")
+        # Fitted new, then flown to its life limit: the whole airframe is blocked.
         old_motor = app.assets.register(
             app.ctx(app.admin),
             item_type_id=TYPES["MOTOR"].id,
             asset_tag="MOT-0009",
-            serial_number="SN-M9",
-            opening_balances={Meter.HOURS: Decimal(600)},
+            serial_number="SN-MOT-0009",
         )
         app.registry.install(app.ctx(app.admin), old_motor, fleet.drone, "Motor 2")
+        append_usage(
+            app.storage, app.clock, app.ctx(app.admin), app.actor(app.admin), old_motor,
+            meter=Meter.HOURS, amount=Decimal(600), occurred_on=TODAY,
+            source=UsageSource.ADJUSTMENT,
+            purpose="test-hours", note="Hours flown before the app",
+        )  # fmt: skip
         blockers = readiness(app, fleet.drone)
         assert any(
             "fitted motor MOT-0009: Motor life limit life limit reached" in b for b in blockers

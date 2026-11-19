@@ -9,6 +9,7 @@ from ims.application.runner import CommandRunner, Outcome, add_once, update_once
 from ims.domain.assets.catalogue import TrackingMode
 from ims.domain.common.errors import ConflictError, NotFound, RuleViolation
 from ims.domain.common.ids import LocationId
+from ims.domain.common.text import plural
 from ims.domain.identity.roles import Permission
 from ims.domain.sites.site import Site
 from ims.domain.stock.ledger import position
@@ -93,6 +94,12 @@ class SiteService:
                 raise RuleViolation(
                     f"{stored.label} still holds stock ({held}). Move or write it off first."
                 )
+            in_use = self._in_use_at(site_id)
+            if in_use:
+                raise RuleViolation(
+                    f"{stored.label} is still in use: {in_use}. Give them another site first, "
+                    "or set this site's status to inactive instead of removing it."
+                )
             after = stored.next_version(deleted_at=self._clock.now())
             update_once(self._s.sites.update, lambda: self._s.sites.get(site_id), after)
             return Outcome("site", str(site_id), _snapshot(stored), _snapshot(after))
@@ -118,6 +125,20 @@ class SiteService:
         if existing is not None and existing.id != site.id:
             note = " by a deleted site" if existing.is_deleted else ""
             raise RuleViolation(f"Site code {site.code} is already in use{note}.")
+
+    def _in_use_at(self, site_id: LocationId) -> str:
+        """Equipment, kits and open projects that still point at this site."""
+        uses: list[str] = []
+        assets = sum(1 for a in self._s.assets.list() if a.home_site_id == site_id)
+        if assets:
+            uses.append(f"home site of {plural(assets, 'item')} of equipment")
+        kits = sum(1 for k in self._s.kits.list() if k.home_site_id == site_id)
+        if kits:
+            uses.append(f"home site of {plural(kits, 'kit')}")
+        projects = sum(1 for p in self._s.projects.list() if p.site_id == site_id and p.is_open)
+        if projects:
+            uses.append(f"site of {plural(projects, 'open project')}")
+        return "; ".join(uses)
 
     def _stock_held_at(self, site_id: LocationId) -> str:
         held: list[str] = []

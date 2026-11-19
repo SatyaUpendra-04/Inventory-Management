@@ -16,7 +16,10 @@ Rectangle {
     readonly property string _kind: _icons[kind] ? kind : "neutral"
     readonly property string _icon: _icons[_kind]
 
-    implicitWidth: row.implicitWidth + 16
+    // Natural size from the text itself, so a pill given less room (a narrow table column)
+    // can shrink, with its text ending in "…".
+    TextMetrics { id: measure; font: label.font; text: root.text }
+    implicitWidth: Math.ceil(measure.advanceWidth) + 13 + 4 + 16
     implicitHeight: 22
     radius: height / 2
     color: Theme.colors[_kind + "Bg"]
@@ -36,6 +39,9 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
         }
         Txt {
+            id: label
+            width: Math.max(0, Math.min(Math.ceil(measure.advanceWidth), root.width - 13 - 4 - 16))
+            elide: Text.ElideRight
             text: root.text
             variant: "caption"
             font.weight: Theme.type.medium

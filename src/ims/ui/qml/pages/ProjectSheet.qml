@@ -46,7 +46,7 @@ Sheet {
             spacing: Theme.space.xs
             StatusPill { kind: sheet.d.statusKind || "neutral"; text: sheet.d.statusLabel || "" }
             StatusPill { visible: (sheet.t.openDeployments || 0) > 0; kind: "info"
-                         text: qsTr("%n deployment(s) out", "", sheet.t.openDeployments || 0) }
+                         text: ((sheet.t.openDeployments || 0) === 1 ? qsTr("1 deployment out") : qsTr("%1 deployments out").arg((sheet.t.openDeployments || 0))) }
         }
         Flow {
             width: parent.width
@@ -176,7 +176,7 @@ Sheet {
                         Txt { text: modelData.label; variant: "bodyStrong" }
                         StatusPill { kind: modelData.stateKind; text: modelData.stateLabel }
                     }
-                    Txt { width: parent.width; text: qsTr("%n item(s): ", "", modelData.itemCount) + modelData.items; muted: true; elide: Text.ElideRight; variant: "caption" }
+                    Txt { width: parent.width; text: (modelData.itemCount === 1 ? qsTr("1 item: ") : qsTr("%1 items: ").arg(modelData.itemCount)) + modelData.items; muted: true; elide: Text.ElideRight; variant: "caption" }
                     Txt { width: parent.width; text: qsTr("Crew: ") + modelData.crew + (modelData.gcp ? qsTr("  ·  %1 GCP banners").arg(modelData.gcp) : ""); muted: true; variant: "caption" }
                     Txt { visible: !!modelData.failure; width: parent.width; text: modelData.failure; color: Theme.colors.dangerText; variant: "caption"; wrapMode: Text.WordWrap }
                 }

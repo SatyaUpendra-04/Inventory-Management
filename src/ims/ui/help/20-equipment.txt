@@ -1,0 +1,67 @@
+id: equipment
+title: Equipment: registering, finding and labelling
+group: Fleet and maintenance
+order: 20
+pages: equipment
+summary: Register every item, find it again, read its sheet, change its status and print QR labels.
+keywords: equipment, asset, register, add equipment, new drone, tag, serial, QR, label, print labels, sticker, status, ground, retire, dispose, limited, return to service, home site, usage so far
+next: import-equipment
+---
+Every physical item the company owns is an **asset** with its own **tag**, for example `DRN-0001` for a drone or `BAT-0012` for a battery. The tag is printed on a QR label and stuck on the item, so anyone can match the item in hand to its record.
+
+## Finding equipment
+
+Open **Equipment**. The `Assets` tab lists everything.
+
+- Type in the search box to find by **tag, serial, make or model**.
+- Pick a category in the list next to it (for example **Batteries** or **GNSS & controllers**) to show only that kind.
+- If some items need attention, a button such as `3 need attention` appears. Press it to show only those.
+
+Each row shows the item's **Condition** (Serviceable, Limited, Grounded, Retired), **Where** it is (in store, out on a project, in maintenance), its **Usage** (hours, cycles, landings) and whether its **Documents** are in order.
+
+## Register an item (administrators)
+
+To register many items at once from a spreadsheet, see [Importing equipment from Excel](help:import-equipment). For one item:
+
+1. Press `Register asset`.
+2. Under **What is it?** choose the kind of item. The next free **Asset tag** is filled in for you.
+3. Type the **Serial number**. It is required for drones, batteries, receivers and other serialised items.
+4. Add the **Make** and **Model**, the **Home site** (the store it lives in), and if you know them, **Acquired on** and **Warranty until**.
+5. If the item is **not new**, type its **Usage so far**: flight hours, cycles, landings. Otherwise its maintenance and battery limits start from zero and will be wrong. If the usage is already past a limit (for example a battery over its cycle limit), the item is **grounded straight away**.
+6. Press `Register`.
+
+> warning: Get the usage right at registration. Later corrections are possible but go through the usage ledger, not a simple edit.
+
+## The item sheet
+
+Click any row to open the item's sheet. It shows, from top to bottom:
+
+- its details, with `Edit details` (administrators);
+- **status buttons** (see below);
+- **Calibration and verification** for DGPS receivers (see [Calibration](help:calibration));
+- **Maintenance**: tasks due, open defects, `Report defect…`, `Open work order…` and `Record done…` (see [Maintenance](help:maintenance));
+- **Fitted parts** for drone airframes (see [Fitted parts](help:fitted-parts));
+- **Documents** (see [Documents](help:documents));
+- **Firmware** versions;
+- **Status history**: every change, who made it and why.
+
+## Changing an item's status (administrators)
+
+The buttons offered depend on the item's current state:
+
+- `Ground`: not safe to use. You must give a reason.
+- `Mark limited`: usable with a limitation. You must give a reason.
+- `Return to service`: make it serviceable again. **Refused** while anything still grounds it (maintenance due, an open defect, a battery limit, a failed calibration); the message lists what to fix first.
+- `Send to maintenance` and `Back in store`: where the item physically is.
+- `Retire`: never to be used again (history kept). `Dispose`: gone from the company.
+
+Pilots and surveyors cannot change status, but anyone can **report a defect**. See [Defects](help:defects).
+
+## Print QR labels
+
+1. Filter the list to the items you want labels for (for example just new batteries).
+2. Press `Print labels`.
+3. Labels print on **A4 sheets of 21 labels** (63.5 × 38.1 mm). If your sheet is part-used, type the **label position** to start at (1 to 21).
+4. Press `Save PDF…`, choose where to save, and print the PDF at **100% size** (not "fit to page").
+
+=> go:equipment Open Equipment

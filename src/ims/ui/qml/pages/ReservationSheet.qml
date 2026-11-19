@@ -146,7 +146,7 @@ Sheet {
                 spacing: Theme.space.xs
                 StatusPill { kind: sheet.d.statusKind || "neutral"; text: sheet.d.statusLabel || "" }
                 Txt { anchors.verticalCenter: parent.verticalCenter
-                      text: qsTr("%n day(s)", "", sheet.d.days || 0) + "  ·  " + qsTr("asked by %1").arg(sheet.d.requestedBy || "")
+                      text: ((sheet.d.days || 0) === 1 ? qsTr("1 day") : qsTr("%1 days").arg((sheet.d.days || 0))) + "  ·  " + qsTr("asked by %1").arg(sheet.d.requestedBy || "")
                       muted: true }
             }
             Txt { visible: !!sheet.d.decidedBy; width: parent.width; wrapMode: Text.WordWrap; muted: true
@@ -208,9 +208,9 @@ Sheet {
                     Txt {
                         variant: "bodyStrong"
                         text: (sheet.live.blockers || []).length
-                              ? qsTr("%n clash(es) stop this booking", "", sheet.live.blockers.length)
+                              ? (sheet.live.blockers.length === 1 ? qsTr("1 clash stops this booking") : qsTr("%1 clashes stop this booking").arg(sheet.live.blockers.length))
                               : (sheet.live.warnings || []).length
-                                ? qsTr("Bookable, with %n thing(s) to sort out before the job", "", sheet.live.warnings.length)
+                                ? (sheet.live.warnings.length === 1 ? qsTr("Bookable, with 1 thing to sort out before the job") : qsTr("Bookable, with %1 things to sort out before the job").arg(sheet.live.warnings.length))
                                 : sheet.isNew && !sheet.live.ready ? qsTr("Choose dates and equipment")
                                                                    : qsTr("No clashes")
                     }

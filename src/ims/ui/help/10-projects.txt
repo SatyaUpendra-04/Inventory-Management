@@ -1,0 +1,53 @@
+id: projects
+title: Projects
+group: Everyday work
+order: 10
+roles: admin
+pages: projects
+summary: Create a project for each survey job, follow it from Planned to Completed, and see everything that happened on it.
+keywords: project, job, survey job, create, new project, client, chief pilot, lead surveyor, complete, cancel, reopen, reinstate, remove, status, code
+next: reservations
+---
+A **project** is one survey job: one mine site, a start date (and an end date if you know it), and the people in charge. Everything else hangs off it: bookings, check-outs, flights, survey sessions and GCP banners.
+
+## Create a project
+
+1. Open **Projects** in the sidebar and press `New project`.
+2. Choose the **Site**. (If the list is empty, add the site first under **Sites**.)
+3. The **Project code** is suggested for you, for example `PRJ-KJR-2611` (site code, then year and month). Keep it unless you have your own scheme.
+4. Type a **Name** a person would recognise, such as "Keonjhar pit volume survey". Add the **Client** if there is one.
+5. Pick the **Starts** date, and **Ends** if known.
+6. Choose the **Chief pilot**. Only pilots with a valid DGCA certificate are offered.
+7. Choose the **Lead surveyor** if a survey is part of the job.
+8. Press `Create project`.
+
+## What the statuses mean
+
+- **Planned**: created, nothing has gone out yet.
+- **Active**: equipment has gone out on it. This happens by itself at the first check-out.
+- **Completed**: the job is finished. You mark it so yourself.
+- **Cancelled**: the job will not happen.
+
+To change the status, open the project and use the buttons at the bottom of its sheet: `Mark completed`, `Cancel project`, `Reopen` (a completed project) or `Reinstate` (a cancelled one).
+
+> warning: A project cannot be completed or cancelled while equipment is still out on it. Return everything first; the message tells you how many deployments are still out.
+
+## The project sheet
+
+Click any project to open its sheet. From top to bottom it shows:
+
+- the site, dates, chief pilot and lead surveyor, with `Edit details`;
+- **totals**: flights and flight time, survey sessions, area, points, and GCP banners issued, brought back and used;
+- **Reservations** for this project, with `Reserve equipment`;
+- **Equipment out**, with `Check out equipment` and, for each deployment, `Return…`;
+- **Flights**, with `Log flight`, and **Survey sessions**, with `Log survey`.
+
+## Finding a project
+
+Use the filters at the top of the page (`Open`, `Completed`, `Cancelled`, `All`) and the search box, which looks at the code, name, client and site.
+
+## Removing a project
+
+`Remove` is only for a project created by mistake. A project with any history (check-outs, logs) should be completed or cancelled instead, so its records stay in the reports.
+
+=> go:projects Open Projects

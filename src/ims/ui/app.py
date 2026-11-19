@@ -7,13 +7,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QSettings, QUrl
+from PySide6.QtCore import QCoreApplication, QObject, QSettings, QUrl
+from PySide6.QtGui import QWindow
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
+from ims.ui import win_taskbar
 from ims.ui.app_services import Services
 from ims.ui.images import FileImageProvider
 from ims.ui.models.sample_equipment import SampleEquipmentModel, SortableModel
+from ims.ui.smooth_scroll import SmoothWheel
 from ims.ui.tasks import TaskQueue
 from ims.ui.theme.icons import IconProvider
 from ims.ui.theme.manager import ThemeManager
@@ -21,11 +24,15 @@ from ims.ui.viewmodels.alerts import AlertsViewModel
 from ims.ui.viewmodels.batteries import BatteriesViewModel
 from ims.ui.viewmodels.deployments import DeploymentsViewModel
 from ims.ui.viewmodels.equipment import EquipmentViewModel
+from ims.ui.viewmodels.equipment_import import EquipmentImportViewModel
+from ims.ui.viewmodels.help import HelpViewModel
 from ims.ui.viewmodels.kits import KitsViewModel
 from ims.ui.viewmodels.maintenance import MaintenanceViewModel
 from ims.ui.viewmodels.people import PeopleViewModel
 from ims.ui.viewmodels.projects import ProjectsViewModel
+from ims.ui.viewmodels.reports import ReportsViewModel
 from ims.ui.viewmodels.reservations import ReservationsViewModel
+from ims.ui.viewmodels.search import SearchViewModel
 from ims.ui.viewmodels.session import SessionViewModel
 from ims.ui.viewmodels.shell import ShellViewModel
 from ims.ui.viewmodels.sites import SitesViewModel
@@ -55,6 +62,10 @@ class UiContext:
     maintenance: MaintenanceViewModel
     batteries: BatteriesViewModel
     alerts: AlertsViewModel
+    reports: ReportsViewModel
+    help: HelpViewModel
+    importer: EquipmentImportViewModel
+    search: SearchViewModel
     sample_table: SortableModel
 
 
@@ -94,6 +105,15 @@ def create_engine(
     maintenance = MaintenanceViewModel(session, services, tasks, engine)
     batteries = BatteriesViewModel(session, services, tasks, engine)
     alerts = AlertsViewModel(session, services, tasks, engine)
+    reports = ReportsViewModel(session, services, tasks, engine)
+    reports.exported.connect(lambda message: toasts.show("success", message, ""))
+    importer = EquipmentImportViewModel(session, services, tasks, engine)
+    importer.templateSaved.connect(lambda message: toasts.show("success", message, ""))
+    importer.saved.connect(lambda message: toasts.show("success", message, ""))
+    importer.saved.connect(lambda _message: equipment.refresh())
+    importer.saved.connect(lambda _message: alerts.refreshSoon())
+    help_model = HelpViewModel(session, parent=engine)
+    search = SearchViewModel(session, services, tasks, shell, help_model, engine)
     sample_table = SortableModel(SampleEquipmentModel(engine), engine)
 
     session.signedIn.connect(lambda: shell.set_permissions(session.permission_codes()))
@@ -135,6 +155,10 @@ def create_engine(
         "Maintenance": maintenance,
         "Batteries": batteries,
         "Alerts": alerts,
+        "Reports": reports,
+        "Help": help_model,
+        "Importer": importer,
+        "Search": search,
         "SampleTable": sample_table,
         "AppVersion": version,
         "AppEnvironment": environment,
@@ -142,7 +166,17 @@ def create_engine(
     }.items():
         context.setContextProperty(name, value)
 
+    # Before the window is shown: a maximised window must leave an auto-hidden taskbar
+    # reachable (Windows only).
+    app = QCoreApplication.instance()
+    if app is not None:
+        win_taskbar.install(app)
     engine.load(QUrl.fromLocalFile(str(root_qml)))
+    # Mouse-wheel scrolling glides instead of jumping a notch at a time.
+    smooth = SmoothWheel(lambda: bool(theme.property("reducedMotion")), engine)
+    for root in engine.rootObjects():
+        if isinstance(root, QWindow):
+            root.installEventFilter(smooth)
     return UiContext(
         engine,
         theme,
@@ -161,6 +195,10 @@ def create_engine(
         maintenance,
         batteries,
         alerts,
+        reports,
+        help_model,
+        importer,
+        search,
         sample_table,
     )
 

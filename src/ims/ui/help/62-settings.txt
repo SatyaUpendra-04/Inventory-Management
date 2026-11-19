@@ -1,0 +1,22 @@
+id: settings
+title: Settings: appearance and accessibility
+group: Answers
+order: 62
+pages: settings
+summary: Light or dark, the accent colour, higher contrast and less motion.
+keywords: settings, preferences, theme, dark mode, light mode, colour, color, accent, contrast, accessibility, motion, animation, outdoor, bright
+next: troubleshooting
+---
+Open **Settings** at the bottom of the sidebar (or press **Ctrl+,**). Settings are kept for you on this computer.
+
+## Appearance
+
+- **Automatic**, **Light** or **Dark**. Automatic follows your Windows setting. **Ctrl+Shift+L** or the sun / moon button in the toolbar switches quickly.
+- **Accent colour**: the colour of buttons, selection and focus. Pick one of the presets, or type a **Custom colour** and press `Apply`. If your colour would make text hard to read, it is adjusted slightly; the screen tells you when.
+
+## Accessibility
+
+Every theme already meets the WCAG 2.2 AA contrast standard. These go further:
+
+- **Increase contrast**: pure black and white surfaces with stronger borders. Best for bright sites and outdoor use.
+- **Reduce motion**: replaces sliding, springing and gliding with simple fades, and turns off smooth wheel scrolling. If Windows animation effects are off, this is already on.

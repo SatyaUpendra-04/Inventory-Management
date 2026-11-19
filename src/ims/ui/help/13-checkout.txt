@@ -1,0 +1,52 @@
+id: checkout
+title: Checking equipment out
+group: Everyday work
+order: 13
+pages: deployments
+summary: Take equipment out to a project, and understand every reason the app may stop you.
+keywords: check out, checkout, take out, deploy, deployment, leave, go out, readiness, blocked, cannot, kit, crew, GCP issue
+next: log-flight
+---
+**Checking out** records that equipment has left the store for a project, who took it and how many GCP banners went with it. Do it before the crew leaves.
+
+## Check out
+
+1. Open **Deployments** and press `Check out equipment`. (Or press `Check out equipment` on the project's sheet, or `Check out now` on an approved reservation.)
+2. Choose the **Project** and the day it is **Going out on**.
+3. Tick the **Kits**. Everything in a kit goes.
+4. Tick the **Crew**: everyone travelling. If a drone is going, at least one must be a pilot with a valid DGCA certificate.
+5. Tick any **More equipment** (items in store that are not in a kit). `Filter` narrows the list.
+6. For GCP banners, choose the store under **GCP banners from** and type **How many**.
+7. Read the check at the bottom. When it says **Ready**, press `Check out`.
+
+The project becomes **Active** and the equipment shows as **out** everywhere in the app.
+
+## Why the app stops a check-out
+
+The check lists every problem in plain words. **Red lines stop the check-out**; amber lines are warnings you may accept.
+
+Red (stops it):
+
+- The item is **grounded** or **retired**.
+- The item is **already out**, in maintenance, or disposed.
+- A drone has **no UIN or insurance**, or it has **expired**; a receiver has **no calibration certificate** or it has expired.
+- A **part fitted** to the drone is grounded.
+- **Maintenance is overdue**, or a **life limit** is reached.
+- The item is **booked for another project** on that day.
+- A drone is going but **no pilot with a valid DGCA certificate** is in the crew, or a pilot's certificate has expired.
+- Someone in the crew is **not an active user**.
+- The store does not have **enough GCP banners**.
+
+Amber (warning only):
+
+- The item has a recorded **limitation** (see [Defects](help:defects)).
+- A document or a pilot certificate **expires soon**.
+- A **kit is incomplete**.
+
+> tip: Each red line names the item by its tag, so you know exactly what to fix: swap the item, add the document, or ask an administrator to sort out the maintenance.
+
+## If someone takes the same item at the same moment
+
+The app checks again as it saves. If anything was taken in the meantime, **nothing is checked out at all** and you are told why. Press `Check out` again after fixing it. You will never end up with half the equipment out.
+
+=> go:deployments Open Deployments

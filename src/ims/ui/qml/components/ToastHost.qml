@@ -16,7 +16,7 @@ Item {
         target: Toasts
         function onPosted(kind, title, message) {
             toasts.insert(0, { kind: kind, title: title, message: message })
-            if (toasts.count > 4) toasts.remove(toasts.count - 1)
+            if (toasts.count > 3) toasts.remove(toasts.count - 1)  // at most three, like macOS
         }
     }
 
@@ -32,17 +32,17 @@ Item {
             NumberAnimation { property: "x"; from: Theme.reducedMotion ? 0 : 60; to: 0
                               duration: Theme.motion.page; easing.type: Easing.BezierSpline
                               easing.bezierCurve: Theme.motion.easing }
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.standard }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
         }
         remove: Transition {
-            NumberAnimation { property: "opacity"; to: 0; duration: Theme.motion.standard }
-            NumberAnimation { property: "x"; to: Theme.reducedMotion ? 0 : 40; duration: Theme.motion.standard }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
+            NumberAnimation { property: "x"; to: Theme.reducedMotion ? 0 : 40; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
         }
         // Moving items must also finish fading in, or a fast second toast leaves the
         // first one stuck half-transparent.
         displaced: Transition {
-            NumberAnimation { properties: "x,y"; duration: Theme.motion.standard; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "opacity"; to: 1; duration: Theme.motion.standard }
+            NumberAnimation { properties: "x,y"; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
+            NumberAnimation { property: "opacity"; to: 1; duration: Theme.motion.standard; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.motion.easing }
         }
 
         delegate: Card {

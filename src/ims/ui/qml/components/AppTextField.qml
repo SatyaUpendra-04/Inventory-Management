@@ -16,6 +16,9 @@ Column {
     property bool revealed: false
 
     signal accepted()
+    // Up, Down and Escape, for fields that drive a list of suggestions (when navigable).
+    property bool navigable: false
+    signal navigate(int key)
 
     width: 280
     spacing: 6
@@ -45,6 +48,13 @@ Column {
         hoverEnabled: true
         Accessible.name: root.label || root.placeholder
         onAccepted: root.accepted()
+        Keys.onPressed: function (event) {
+            if (!root.navigable) return
+            if (event.key === Qt.Key_Up || event.key === Qt.Key_Down || event.key === Qt.Key_Escape) {
+                root.navigate(event.key)
+                event.accepted = true
+            }
+        }
 
         background: Rectangle {
             radius: Theme.radius.sm

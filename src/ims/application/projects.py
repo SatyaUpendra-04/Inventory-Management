@@ -11,6 +11,7 @@ from ims.application.context import Actor, CommandContext
 from ims.application.runner import CommandRunner, Outcome, add_once, update_once
 from ims.domain.common.errors import ConflictError, NotFound, RuleViolation
 from ims.domain.common.ids import LocationId, ProjectId, UserId
+from ims.domain.common.text import plural
 from ims.domain.identity.roles import Permission
 from ims.domain.identity.user import User
 from ims.domain.operations.deployment import Deployment, DeploymentState
@@ -265,6 +266,8 @@ class ProjectService:
                 )
             open_count = sum(1 for d in self._s.deployments.for_project(project_id) if d.is_open)
             check_transition(stored, status, open_deployments=open_count)
+            if status in {ProjectStatus.COMPLETED, ProjectStatus.CANCELLED}:
+                self._refuse_with_live_reservations(project_id, "closing it")
             after = stored.next_version(status=status)
             update_once(self._s.projects.update, lambda: self._s.projects.get(project_id), after)
             return Outcome(
@@ -274,6 +277,16 @@ class ProjectService:
 
         self._run.run(ctx, f"project.{status.value}", execute)
         return project_id
+
+    def _refuse_with_live_reservations(self, project_id: ProjectId, doing: str) -> None:
+        """Bookings must not outlive their project: they would keep blocking the equipment."""
+        live = [r for r in self._s.reservations.for_project(project_id) if r.is_live]
+        if live:
+            raise RuleViolation(
+                f"This project still has {plural(len(live), 'reservation')} holding or asking "
+                f"for equipment. Cancel {'it' if len(live) == 1 else 'them'} on the Reservations "
+                f"page before {doing}."
+            )
 
     def remove(self, ctx: CommandContext, project_id: ProjectId, expected_version: int) -> None:
         """Removes a project that never had equipment out (kept for the audit trail)."""
@@ -292,6 +305,7 @@ class ProjectService:
                     "Equipment has gone out on this project, so it is kept; cancel or "
                     "complete it instead."
                 )
+            self._refuse_with_live_reservations(project_id, "removing it")
             after = stored.next_version(deleted_at=self._clock.now())
             update_once(self._s.projects.update, lambda: self._s.projects.get(project_id), after)
             return Outcome("project", str(project_id), stored.model_dump(mode="json"), None)

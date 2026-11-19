@@ -20,7 +20,7 @@ GateFrame {
         width: parent.width
         spacing: Theme.space.md
         AppTextField { id: fullName; width: (parent.width - parent.spacing) / 2; label: qsTr("Full name"); field.focus: true }
-        AppTextField { id: username; width: (parent.width - parent.spacing) / 2; label: qsTr("Username"); placeholder: qsTr("e.g. skumar") }
+        AppTextField { id: username; width: (parent.width - parent.spacing) / 2; label: qsTr("Username"); placeholder: qsTr("e.g. Satya") }
     }
     Row {
         width: parent.width

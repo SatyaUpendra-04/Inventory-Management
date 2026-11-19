@@ -1,0 +1,36 @@
+id: reports
+title: Reports, forecasts and exports
+group: Reports
+order: 51
+roles: admin
+pages: reports
+summary: Pilot hours, surveyor work, project totals, the GCP forecast and predictive maintenance, in Excel or PDF.
+keywords: report, reports, export, excel, xlsx, pdf, print, financial year, FY, pilot hours, surveyor, project report, forecast, predictive, risk score, usage rate
+next: alerts
+---
+The **Reports** page turns the logs into the reports management asks for. Pick a report with the buttons along the top. For the yearly ones, pick the **financial year** (April to March, for example "FY 2026-27") in the list beside them.
+
+## The reports
+
+- **Pilot hours**: per pilot: flights, hours, landings, images, projects, drones flown, and DGCA certificate status and expiry. A small chart shows each pilot's hours month by month. The export also has a month-by-month table.
+- **Surveyor work**: per surveyor: sessions, hours, area, points, average fix rate and projects.
+- **Projects**: per project: items used, flights and flight hours, images, survey hours, area, points, fix rate, and GCP banners issued, returned and used.
+- **GCP banner forecast**: per store and in total: on hand, booked, free, banners used per week, about how many days they will last, the date they run out, and the reorder level.
+- **Predictive maintenance**: for every item, the next maintenance task and **in about how many days** it will be due at the item's actual rate of use, the battery health trend, and a **risk score**.
+
+Cancelled logs are never counted. A wide report scrolls sideways; the column headings stay in place.
+
+## How the forecasts work
+
+They are simple and explainable on purpose:
+
+- **Rate of use** is the average per day over the **last 60 days**. "Due in about N days" divides what is left of each interval by that rate. An item not used recently never falls due by hours.
+- **Battery health trend** draws a straight line through the measured health checks and shows when it will reach the limit. It needs checks on at least two different days.
+- **GCP forecast** divides the free banners by the number used or left on site over the **last 90 days**.
+- **Risk score** (0 to 100) is the worst of: grounded (100); maintenance due now (100), within 7 days (75), 30 days (45) or 60 days (20); battery health reaching its limit within 60 days (60); an open defect or a battery near its cycle limit (50); other battery warnings (25). The reason is always shown with the score.
+
+## Export to Excel or PDF
+
+Press `Excel` or `PDF`, choose where to save, and the file opens when it is ready. It contains exactly what is on screen, with the title and period at the top.
+
+=> go:reports Open Reports

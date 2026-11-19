@@ -17,6 +17,7 @@ from ims.domain.common.ids import (
     MaintenanceTaskId,
     WorkOrderId,
 )
+from ims.domain.common.text import plural
 from ims.domain.maintenance.defects import Defect, DefectState
 from ims.domain.maintenance.programme import DueState, MaintenanceTask, TaskDue
 from ims.domain.maintenance.work_orders import WORK_ORDER_TRANSITIONS, WorkOrder, WorkOrderState
@@ -273,6 +274,8 @@ class MaintenanceViewModel(QObject):
                         "toleranceHours": f"{t.tolerance_hours.normalize():f}"
                         if t.tolerance_hours
                         else "",
+                        "toleranceCycles": str(t.tolerance_cycles or ""),
+                        "toleranceLandings": str(t.tolerance_landings or ""),
                         "toleranceDays": str(t.tolerance_days or ""),
                     }
                 )
@@ -348,7 +351,7 @@ class MaintenanceViewModel(QObject):
 
         def done(grounded: int) -> None:
             if grounded:
-                self.saved.emit(f"{grounded} item(s) grounded: maintenance overdue")
+                self.saved.emit(f"{plural(grounded, 'item')} grounded: maintenance overdue")
             self.refresh()
 
         self._tasks.submit(
@@ -397,6 +400,12 @@ class MaintenanceViewModel(QObject):
             ]
             if w.state is WorkOrderState.COMPLETED and manage:
                 moves = [{"value": "in_progress", "label": "Reopen"}]
+            elif w.state is WorkOrderState.AWAITING_PARTS:
+                # carrying on after the parts arrive, not starting afresh
+                moves = [
+                    {**m, "label": "Resume work"} if m["value"] == "in_progress" else m
+                    for m in moves
+                ]
             return {
                 "workOrderId": str(w.id),
                 "version": w.version,
@@ -558,9 +567,18 @@ class MaintenanceViewModel(QObject):
             "every_cycles": _number(values.get("everyCycles"), "Cycles", whole=True),
             "every_landings": _number(values.get("everyLandings"), "Landings", whole=True),
             "every_days": _number(values.get("everyDays"), "Days", whole=True),
-            "tolerance_hours": _number(values.get("toleranceHours"), "Tolerance", whole=False)
+            "tolerance_hours": _number(values.get("toleranceHours"), "Hours tolerance", whole=False)
             or Decimal(0),
-            "tolerance_days": _number(values.get("toleranceDays"), "Tolerance", whole=True) or 0,
+            "tolerance_cycles": _number(
+                values.get("toleranceCycles"), "Cycles tolerance", whole=True
+            )
+            or 0,
+            "tolerance_landings": _number(
+                values.get("toleranceLandings"), "Landings tolerance", whole=True
+            )
+            or 0,
+            "tolerance_days": _number(values.get("toleranceDays"), "Days tolerance", whole=True)
+            or 0,
             "life_limit": bool(values.get("lifeLimit")),
             "instructions": text(values, "instructions"),
         }

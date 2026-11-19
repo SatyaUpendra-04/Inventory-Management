@@ -74,6 +74,7 @@ class FieldLogService:
         ppk_base_id: AssetId | None = None,
         media_ids: Sequence[AssetId] = (),
         notes: str = "",
+        images: int = 0,
     ) -> SortieId:
         actor = ctx.require_actor()
         actor.require(Permission.USAGE_RECORD)
@@ -88,7 +89,7 @@ class FieldLogService:
                 id=sortie_id, project_id=deployment.project_id, deployment_id=deployment_id,
                 drone_id=drone_id, pilot_id=pilot_id, flown_on=flown_on, hours=hours,
                 landings=landings, cycles=cycles, battery_ids=tuple(battery_ids),
-                ppk_base_id=ppk_base_id, media_ids=tuple(media_ids), notes=notes,
+                ppk_base_id=ppk_base_id, media_ids=tuple(media_ids), notes=notes, images=images,
                 recorded_at=self._clock.now(), recorded_by=actor.user_id,
             )  # fmt: skip
             involved = [drone_id, *battery_ids, *media_ids, *([ppk_base_id] if ppk_base_id else [])]

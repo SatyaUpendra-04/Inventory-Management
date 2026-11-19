@@ -1,0 +1,26 @@
+id: sites
+title: Sites
+group: Organisation
+order: 41
+pages: sites
+summary: Stores, mine sites, workshops and offices: where equipment and banners live and where jobs happen.
+keywords: site, sites, store, mine, mine site, workshop, office, location, place, region, coordinates, latitude, longitude
+next: dashboard
+---
+A **site** is a place: a **store** where equipment and GCP banners are kept, a **mine site** where jobs happen, a **workshop** or an **office**. Equipment has a home site, projects happen at a site, and banners are counted per store.
+
+## Add a site (administrators)
+
+1. Open **Sites** and press `Add site`.
+2. Type a short **Code** (for example `KJR-MINE`) and a **Name** (for example "Keonjhar iron ore mine"). The code is used in project codes, so keep it short.
+3. Choose the **Type** (store, mine site, workshop, office) and the **Status**.
+4. Optionally add the **Region**, **Mineral**, **Latitude** / **Longitude** and **Area (hectares)**.
+5. Press `Save changes`.
+
+## Change or remove a site
+
+Click the site, change it, and press `Save changes`.
+
+`Remove site…` is for a site added by mistake. The app refuses to remove a site that is still **in use**: GCP banners held there, equipment or kits whose home site it is, or open projects taking place there. The message says exactly what is still using it. For a site you no longer use but which has history, set its **Status** to inactive instead.
+
+=> go:sites Open Sites

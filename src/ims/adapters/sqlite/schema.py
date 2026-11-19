@@ -324,6 +324,7 @@ sorties = Table(
     Column("recorded_at", String(32), nullable=False),
     Column("recorded_by", String(ID), nullable=False),
     Column("usage_entries", Text, nullable=False),
+    Column("images", Integer, nullable=False, server_default="0"),
     Column("voided_at", String(32)),
     Column("void_reason", Text, nullable=False),
 )

@@ -1,0 +1,28 @@
+id: search
+title: Searching
+group: Answers
+order: 61
+summary: One search box finds equipment, projects, people, sites, pages and help articles.
+keywords: search, find, look up, where is, tag, serial, Ctrl+K, quick open
+next: settings
+---
+The **search box** in the toolbar searches everything you are allowed to see. Press **Ctrl+K** (or **Ctrl+F**) to jump to it from anywhere.
+
+## What it finds
+
+- **Equipment**: by tag (`DRN-0001`), serial number, make, model or kind ("battery").
+- **Projects**: by code, name, client or site.
+- **People** (administrators): by name, username or employee ID.
+- **Sites**: by code, name or region.
+- **Pages**: type a page name such as "batteries" to go there.
+- **Help**: type a question in plain words, such as "return a drone" or "why grounded".
+
+## Using it
+
+1. Start typing. Results appear under the box, grouped by kind.
+2. Click a result, or use the **Up / Down** arrows and press **Enter**. Pressing **Enter** straight away opens the first result.
+3. The item opens on its own page, for example a drone opens its item sheet on the Equipment page.
+
+**Esc** clears the search and closes the results.
+
+> tip: The fastest way to look at a piece of equipment in your hand: press Ctrl+K, type the tag from its QR label, press Enter.
