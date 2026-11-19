@@ -74,3 +74,54 @@ jobs:
         run: uv export --locked --no-dev --no-hashes --no-emit-project -o requirements-audit.txt
       - name: pip-audit
         run: uvx pip-audit -r requirements-audit.txt --strict
+
+  mobile:
+    name: IMS-app (phone app)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: IMS-app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: IMS-app/package-lock.json
+      - name: Install (exactly as locked)
+        run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx expo lint
+      - name: Tests
+        run: npx jest --ci
+      - name: Expo health check
+        run: npx expo-doctor
+      - name: Android bundle builds
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_ci
+        run: npx expo export --platform android --output-dir dist
+      - name: No high or critical vulnerabilities in what ships
+        run: npm audit --omit=dev --audit-level=high
+
+  database:
+    name: IMS-app database (Supabase functions)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3  # setup-uv publishes exact tags only
+      - name: Migrations, security and rules tests on real PostgreSQL
+        working-directory: IMS-app/supabase/tests
+        run: uv run --no-project --python 3.12 --with "psycopg[binary]" --with pytest python -m pytest -c pytest.ini

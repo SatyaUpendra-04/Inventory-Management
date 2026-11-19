@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+.expo/
+dist/
+web-build/
+coverage/
+
+# Generated native projects (Expo Continuous Native Generation) - never edit or commit
+android/
+ios/
+
+# Secrets: the real Supabase URL and key live only in .env.local on each machine
+.env
+.env.local
+.env.*.local
+
+# Signing keys must never be committed
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+
+# Database test leftovers
+supabase/tests/__pycache__/
+supabase/.temp/
+
+# The template (placeholders only) is shared; real values never are.
+!.env.example

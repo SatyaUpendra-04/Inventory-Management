@@ -171,7 +171,8 @@ The local adapter **must behave like the stricter backend (SharePoint)** from Sp
 - 563 tests, 89% coverage; domain 99%; zero QML warnings, now actually checked.
 
 ### Sprint 10 — Backend integration & release (final)
-The plan is chosen by IT's answer before Sprint 10 starts.
+**Plan B (Supabase) chosen.** The phone app (IMS-app) and the Supabase database with the rules as functions are built (ADR-0012). What remains: the desktop switches onto Supabase (calling the same functions), one-time migration of local data, accounts and backup, and the release.
+
 
 **Plan A — SharePoint**
 - IMS SharePoint site, groups (IMS Admins / IMS Members) and list provisioning script with indexes

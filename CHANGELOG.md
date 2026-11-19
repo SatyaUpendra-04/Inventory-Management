@@ -4,6 +4,36 @@ All notable changes are recorded here. Versions follow [Semantic Versioning](htt
 
 ## [Unreleased]
 
+### Added — IMS-app: the phone app and the Supabase database
+- **IMS Field**, a phone app (Expo, React Native, TypeScript; Android first), in `IMS-app/`. You can:
+  - sign in;
+  - see your projects;
+  - check equipment out with the live readiness check, scanning labels to add items;
+  - return equipment, with each item's condition and the GCP banners brought back;
+  - log flights and survey sessions;
+  - scan a QR label to see an item's status, usage, papers, maintenance and defects;
+  - report defects and record battery checks.
+
+  It has light and dark themes and large touch targets.
+- **Supabase database** (`IMS-app/supabase/migrations`):
+  - The schema mirrors the desktop's tables in a private schema that the API never exposes.
+  - The desktop's rules are written as PostgreSQL functions with the same messages.
+  - 13 API functions are the only way in: each checks the caller and their role, validates input, runs in one transaction with row locks, and is idempotent.
+  - Reference data is generated from the desktop's definitions with the same ids.
+  - There is an owner-only tool to link sign-in accounts to IMS people.
+- **Security:**
+  - Row level security on every table, no client privileges, hardened functions.
+  - No public sign-up; strong password rules; rate limits; refresh-token rotation.
+  - Sessions are kept in the phone's Keystore, excluded from backups.
+  - The app locks after 5 minutes in the background (fingerprint, face or PIN) and refuses a secret key or a non-HTTPS server.
+  - Camera is the only permission; QR codes are read only as IMS labels.
+- **Tests:**
+  - 39 database tests on real PostgreSQL: security, every check-out blocker, retries, two phones racing for the same drone, returns, logs, grounding, defects, battery checks.
+  - 20 app tests.
+  - A desktop test fails if the reference data drifts.
+  - CI runs the app's type check, lint, tests, Expo health check, Android bundle and a dependency audit, and the database tests on PostgreSQL.
+- ADR-0012.
+
 ### Added — Import equipment from Excel or CSV
 - **Equipment → `Import…`** (administrators): register many items at once from an Excel workbook (.xlsx) or a CSV file. It works in three steps:
   - **Download template** gives an Excel file with five sheets: **Equipment** to fill in, **Instructions**, **Kinds** (each kind's tag prefix, whether it needs a serial number, which usage it counts, which documents it needs), **Sites** and an **Example**. The Equipment sheet has drop-down lists for kind and home site, and date and text formats set so serial numbers keep their leading zeros.

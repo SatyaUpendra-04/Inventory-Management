@@ -1,0 +1,41 @@
+# Supabase project settings for IMS, applied with the Supabase CLI:
+#   supabase link --project-ref <ref>
+#   supabase config push
+# (or set the same values by hand in the dashboard: Authentication > Sign In / Providers,
+#  Authentication > Rate Limits, Authentication > Policies).
+
+project_id = "ims"
+
+[api]
+# Only the API functions are reachable; the "ims" schema is never exposed.
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+site_url = "ims://"
+additional_redirect_urls = []
+# No public sign-up: administrators invite people. A stranger's account would get nothing
+# from the database anyway, but there is no reason to let anyone create one.
+enable_signup = false
+enable_anonymous_sign_ins = false
+# Sessions: short-lived access tokens, refresh tokens rotated and reuse detected.
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+# The desktop app's password rules.
+minimum_password_length = 12
+password_requirements = "lower_upper_letters_digits_symbols"
+
+[auth.rate_limit]
+# Per IP address, per 5 minutes: slows down password guessing.
+sign_in_sign_ups = 30
+token_refresh = 150
+email_sent = 10
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = true
+enable_confirmations = true
+secure_password_change = true
+max_frequency = "1m0s"
