@@ -141,8 +141,18 @@ cp .env.example .env.local     # then fill in the URL and anon key
 npx expo run:android           # a development build on a phone or emulator
 ```
 
-Release builds come from Expo's build service: `npx eas-cli@latest build -p android`.
-Set the two `EXPO_PUBLIC_*` values as build environment variables.
+### Release builds
+
+1. **Once:** make your own release signing key, and back it up (it is the app's identity;
+   updates must be signed with it): `powershell -ExecutionPolicy Bypass -File scripts\make-release-key.ps1`.
+   It lives outside the project (`%USERPROFILE%\.ims\ims-release.jks`, passwords in
+   `%USERPROFILE%\.gradle\gradle.properties`); `plugins/withReleaseSigning.js` uses it.
+2. **Each release:** raise `expo.version` and `android.versionCode` in `app.json`, then
+   `powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1`. It builds in a short
+   folder (Windows path limits) and leaves `dist-apk\IMS-Field-<version>.apk` (install
+   directly) and `.aab` (Google Play). Without step 1 it signs with the debug key: testing only.
+
+(Expo's build service, `npx eas-cli@latest build -p android`, also works; it keeps its own key.)
 
 ## Checks
 

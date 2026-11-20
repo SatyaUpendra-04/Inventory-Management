@@ -2,7 +2,7 @@
   "expo": {
     "name": "IMS Field",
     "slug": "ims-app",
-    "version": "1.0.0",
+    "version": "0.9.0",
     "scheme": "ims",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -31,7 +31,8 @@
             "minSdkVersion": 29
           }
         }
-      ]
+      ],
+      "./plugins/withReleaseSigning"
     ],
     "experiments": {
       "typedRoutes": true
@@ -64,7 +65,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 9
     },
     "web": {
       "favicon": "./assets/favicon.png"
