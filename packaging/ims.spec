@@ -8,8 +8,9 @@ ROOT = Path(SPECPATH).parent  # noqa: F821 (set by PyInstaller)
 SRC = ROOT / "src"
 
 datas = []
-datas += collect_data_files("ims", includes=["**/*.qml", "**/*.qmldir", "**/*.svg", "**/*.png",
-                                             "**/*.md", "**/*.json", "**/*.ttf", "**/*.mako"])
+# Every file in the package that is not Python code: screens (.qml), icons (.svg), help
+# articles (.txt), templates ... A fixed list once missed the help articles; never again.
+datas += collect_data_files("ims")
 # Alembic reads the database upgrade scripts from disk, so ship them as files too.
 datas += [(str(p), str(p.parent.relative_to(SRC))) for p in (SRC / "ims/adapters/sqlite/migrations").rglob("*.py")]
 datas += copy_metadata("ims")  # the version shown in Settings > About and used by the update check

@@ -19,6 +19,12 @@ Write-Host "Building IMS $version"
 & $uv run --with pyinstaller pyinstaller --noconfirm --clean --distpath dist --workpath build packaging\ims.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 
+# Every non-code file of the app must be in the bundle (screens, icons, help articles ...).
+$src = Resolve-Path src\ims
+$missing = Get-ChildItem $src -Recurse -File | Where-Object { $_.Extension -notin ".py", ".pyc" -and $_.FullName -notmatch "__pycache__" } |
+    Where-Object { -not (Test-Path (Join-Path "dist\IMS\_internal\ims" $_.FullName.Substring($src.Path.Length))) }
+if ($missing) { throw "Files missing from the bundle: $($missing.FullName -join ', ')" }
+
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") |
     Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw "Inno Setup 6 was not found. Install it from https://jrsoftware.org/isinfo.php" }
