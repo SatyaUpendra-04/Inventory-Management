@@ -1,7 +1,8 @@
 """Backups of the shared database into a local file, and restoring one.
 
 A backup is an ordinary desktop database file (SQLite) with every IMS table copied from
-Supabase. The administrator who made it can open it offline with the same password:
+Supabase, and the shared files (pictures, licences, certificates) in a files folder next
+to it. The administrator who made it can open it offline with the same password:
 start the desktop with IMS_BACKEND=sqlite and IMS_DATA_DIR set to the backup's folder
 (the file is named ims.sqlite3 inside its own dated folder).
 
@@ -16,16 +17,19 @@ from pathlib import Path
 from typing import Any
 
 import structlog
-from sqlalchemy import Engine, func, insert, select
+from sqlalchemy import Engine, func, insert, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
+from ims.adapters.files import LocalFileStore
 from ims.adapters.local_auth import LocalAuthProvider
 from ims.adapters.postgres.session import PostgresSession
 from ims.adapters.postgres.tables import postgres_tables
 from ims.adapters.sqlite import DB_FILE_NAME, open_sqlite_storage
 from ims.adapters.sqlite import schema as sqlite_schema
 from ims.adapters.sqlite.repositories import SqliteCredentialStore
+from ims.domain.files import FileKind
 from ims.ports.clock import Clock
+from ims.ports.files import FILE_REF
 
 log = structlog.get_logger(__name__)
 SKIP = {"local_credentials"}  # passwords never leave their own system
@@ -52,6 +56,11 @@ def backup_to_sqlite(session: PostgresSession, folder: Path, now: datetime) -> P
                 if rows:
                     dest.execute(insert(local), rows)
                 counts[local.name] = len(rows)
+            # the shared files, into the folder the desktop reads files from offline
+            files = LocalFileStore(target.parent / "files")
+            for ref, content in source.execute(text("select ref, content from ims.files")):
+                files.put(bytes(content), FileKind(ref.rsplit(".", 1)[1]))
+                counts["files"] = counts.get("files", 0) + 1
         username, password = session.credentials()
         user = storage.users.find_by_username(username)
         if user is not None:  # so the person who made it can open it offline
@@ -103,6 +112,20 @@ def restore_from_sqlite(backup: Path, owner: Engine) -> dict[str, int]:
                 after = dest.execute(select(func.count()).select_from(shared)).scalar_one()
                 if after > before:
                     added[local.name] = after - before
+            # and the files kept next to the backup (pictures, licences, certificates)
+            folder = backup.parent / "files"
+            for path in sorted(folder.glob("*/*")) if folder.is_dir() else []:
+                if not FILE_REF.match(path.name):
+                    continue
+                content = path.read_bytes()
+                result = dest.execute(
+                    text("insert into ims.files (ref, kind, size, content) values "
+                         "(:ref, :kind, :size, :content) on conflict (ref) do nothing"),
+                    {"ref": path.name, "kind": path.name.rsplit(".", 1)[1],
+                     "size": len(content), "content": content},
+                )  # fmt: skip
+                if result.rowcount:
+                    added["files"] = added.get("files", 0) + 1
     finally:
         engine.dispose()
     return added

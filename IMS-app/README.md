@@ -72,8 +72,9 @@ Expo's build tools and Jest on the developer's machine, and it is not part of th
    `20261120000008_item_passport.sql`, the item passport; and
    `20261120000009_history_people_alerts.sql`, the item's full history, the People and
    Alerts pages and the administrator's home; `20261120000010_desktop_logins.sql`,
-   personal desktop logins for administrators; and `20261120000011_app_passwords.sql`,
-   phone sign-ins set from the desktop), run only the new files, in name order;
+   personal desktop logins for administrators; `20261120000011_app_passwords.sql`,
+   phone sign-ins set from the desktop; and `20261120000012_shared_files.sql`, pictures and
+   certificates in the database), run only the new files, in name order;
    earlier ones are never edited, and your data stays as it is (7 numbers your existing
    flights in the order they were flown). The SQL editor may warn about row level security: choose
    **Run without RLS**, since the file keeps RLS on.
@@ -147,8 +148,5 @@ CI runs all of these on every push.
 
 ## Not yet
 
-- **Files** (profile pictures, licence copies, certificates) are still kept on each
-  desktop PC; the desktop and phone share all other data on Supabase (see the main
-  README, "Using the shared database").
 - **The app is online only:** every action needs a signal.
 - **Admin-only work** (approvals, maintenance sign-off, cancelling logs) is done on the desktop.

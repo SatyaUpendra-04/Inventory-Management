@@ -27,7 +27,7 @@ The phone may only call the API functions in `public`, which hold the rules in S
 ## Consequences
 - The rules exist in Python (desktop) and SQL (phone) on the same tables. Both are tested, and the SQL keeps the Python wording. A rule change must still be made in both places.
 - An administrator's login can do at the table level what the desktop can do, but no more than an administrator may do anyway, and never delete.
-- Files (profile pictures, licence copies, certificates) still live on each PC. Moving them to Supabase Storage is the next step.
+- Files (profile pictures, licence copies, certificates) live in the `ims.files` table (migration 12), named by content hash, cached on each PC. Supabase Storage was not used: its access rules work with Supabase Auth users, not the desktop's database logins, and the files are small (5-10 MB at most). If volumes grow large, move `content` to Storage and keep the table as the index.
 - Supabase checks links between records (a project's pilot must exist), which the SQLite file did not. The desktop reports such a refusal as "refers to a record that does not exist".
 
 ## Alternatives considered

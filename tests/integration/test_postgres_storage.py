@@ -26,6 +26,7 @@ from ims.adapters.postgres import (
 )
 from ims.adapters.postgres.backup import SupabaseData, restore_from_sqlite
 from ims.adapters.postgres.column_types import COLUMN_TYPES
+from ims.adapters.postgres.files import PostgresFileStore
 from ims.adapters.sqlite import open_sqlite_storage
 from ims.adapters.sqlite.repositories import SqliteCredentialStore
 from ims.application.accounts import AccountService, SignInStatus
@@ -34,6 +35,7 @@ from ims.application.runner import CommandRunner
 from ims.application.sites import SiteService
 from ims.application.users import UserService
 from ims.domain.common.ids import new_command_id
+from ims.domain.files import FileKind
 from ims.domain.identity.roles import Role
 from tests.fakes import FixedClock, make_user
 from tests.postgres_support import pg_url, server_url, sqlalchemy_url  # noqa: F401
@@ -124,7 +126,7 @@ def test_the_column_map_matches_the_database(pg_url: str) -> None:  # noqa: F811
             assert actual[table][column] == udt, (table, column)
     missing = {
         (t, c) for t, cols in actual.items() for c in cols
-        if t != "app_settings" and c not in COLUMN_TYPES.get(t, {})
+        if t not in {"app_settings", "files"} and c not in COLUMN_TYPES.get(t, {})
         and (t, c) not in {("users", "auth_user_id"), ("command_log", "result")}
     }  # fmt: skip
     assert not missing, f"regenerate column_types.py: {sorted(missing)}"
@@ -193,3 +195,40 @@ def test_adding_and_resetting_a_person_sets_their_phone_password(desk: Desk, pg_
         assert conn.execute(check, ("Fresh-Pass-2026!b", new_id)).fetchone() == (True,)
         assert conn.execute("select count(*) from auth.users where email = 'ajith@example.com'"
                             ).fetchone() == (1,)  # fmt: skip
+
+
+def test_files_are_shared_between_pcs_and_kept_in_backups(
+    desk: Desk,
+    tmp_path,
+    pg_url: str,  # noqa: F811
+) -> None:
+    assert desk.accounts.sign_in(desk.admin, "a-long-password-1").user is not None
+    picture = b"\x89PNG\r\n\x1a\n" + b"pixels" * 50
+    this_pc = PostgresFileStore(desk.session, LocalFileStore(tmp_path / "pc1"))
+    other_pc = PostgresFileStore(desk.session, LocalFileStore(tmp_path / "pc2"))
+    ref = this_pc.put(picture, FileKind.PNG)
+    assert other_pc.get(ref) == picture  # read from the shared database...
+    assert (tmp_path / "pc2" / ref[:2] / ref).is_file()  # ...and kept locally
+    assert other_pc.get("not-a-ref") is None and other_pc.get("c" * 64 + ".png") is None
+
+    # a file that was only on one PC is shared the first time it is read there
+    certificate = b"%PDF-1.7 calibration"
+    old_ref = LocalFileStore(tmp_path / "pc3").put(certificate, FileKind.PDF)
+    PostgresFileStore(desk.session, LocalFileStore(tmp_path / "pc3")).get(old_ref)
+    assert other_pc.get(old_ref) == certificate
+
+    # backups carry the files next to the data, and a restore puts them back
+    backup = Path(SupabaseData(desk.session, "t", tmp_path / "backups", FixedClock()).backup())
+    assert LocalFileStore(backup.parent / "files").get(ref) == picture
+    fresh = f"ims_files_{uuid.uuid4().hex[:8]}"
+    server = make_url(sqlalchemy_url(server_url() or "")).set(database="postgres")
+    plain = server.set(drivername="postgresql").render_as_string(hide_password=False)
+    with psycopg.connect(plain, autocommit=True) as conn:
+        conn.execute(f"create database {fresh} template ims_desktop_template")
+    owner = create_engine(server.set(database=fresh).render_as_string(hide_password=False))
+    try:
+        assert restore_from_sqlite(backup, owner)["files"] == 2
+    finally:
+        owner.dispose()
+        with psycopg.connect(plain, autocommit=True) as conn:
+            conn.execute(f"drop database if exists {fresh} with (force)")

@@ -7,7 +7,7 @@ from typing import Any
 
 import psycopg
 import pytest
-from test_poc_data import load
+from test_poc_data import load, sign_up
 
 from conftest import Db, refused
 
@@ -106,4 +106,28 @@ def test_the_desktop_gives_people_their_phone_password(db: Db) -> None:
     db.sql("update ims.users set is_active = false where username = 'priya'")
     with refused("IMS03", "Only an active administrator"):
         as_login(db, login, "select ims.set_app_password(%s, 'Temp-Pass-2026!a')", ajith)
+    db.sql("select ims.remove_desktop_login('priya')")
+
+
+def test_shared_files_are_added_by_admins_and_read_by_the_phone(db: Db) -> None:
+    load(db)
+    accounts = {name: sign_up(db, f"{name}@example.com") for name in ("ravi",)}
+    db.sql("select * from ims.link_accounts()")
+    db.sql("select ims.add_desktop_login('priya', 'a-long-password-1')")
+    ref = "a" * 64 + ".png"
+    as_login(db, "ims_desk_priya",
+             "insert into ims.files (ref, kind, size, content)"
+             " values (%s, 'png', 3, decode('010203', 'hex'))", ref)  # fmt: skip
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        as_login(db, "ims_desk_priya", "update ims.files set size = 4")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        as_login(db, "ims_desk_priya", "delete from ims.files")
+    with pytest.raises(psycopg.errors.CheckViolation):
+        as_login(db, "ims_desk_priya",
+                 "insert into ims.files (ref, kind, size, content)"
+                 " values ('../x', 'png', 1, decode('00', 'hex'))")  # fmt: skip
+    got = db.call(accounts["ravi"], "file_data", p_ref=ref)
+    assert got == {"ref": ref, "contentType": "image/png", "size": 3, "base64": "AQID"}
+    with refused("IMS02", "not on the shared database"):
+        db.call(accounts["ravi"], "file_data", p_ref="b" * 64 + ".pdf")
     db.sql("select ims.remove_desktop_login('priya')")

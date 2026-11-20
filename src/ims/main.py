@@ -25,6 +25,7 @@ from ims.adapters.postgres import (
     open_postgres_storage,
 )
 from ims.adapters.postgres.backup import SupabaseData, restore_from_sqlite
+from ims.adapters.postgres.files import PostgresFileStore
 from ims.adapters.sqlite import DB_FILE_NAME, open_sqlite_storage
 from ims.adapters.sqlite.repositories import SqliteCredentialStore
 from ims.adapters.system_clock import SystemClock
@@ -50,6 +51,7 @@ from ims.application.users import UserService
 from ims.logging_setup import configure_logging, log_uncaught_exception, shutdown_logging
 from ims.ports.auth import AuthProvider
 from ims.ports.backup import DataLocation
+from ims.ports.files import FileStore
 from ims.ports.repository import Storage
 from ims.settings import Backend, Settings, settings_file
 from ims.ui.app import Services, create_engine
@@ -81,17 +83,18 @@ def build_shared_services(settings: Settings) -> tuple[Services, Callable[[], No
     data = SupabaseData(session, settings.db_project_ref or settings.db_host,
                         settings.data_dir / "backups", clock)  # fmt: skip
     storage = open_postgres_storage(session)
-    services = _services(storage, PostgresAuth(session), settings.data_dir, clock, data)
+    files = PostgresFileStore(session, LocalFileStore(settings.data_dir / "files"))
+    services = _services(storage, PostgresAuth(session), settings.data_dir, clock, data, files)
     return services, session.close
 
 
 def _services(
     storage: Storage, auth: AuthProvider, data_dir: Path, clock: SystemClock,
-    data: DataLocation | None,
+    data: DataLocation | None, files: FileStore | None = None,
 ) -> Services:  # fmt: skip
     runner = CommandRunner(storage, clock)
     users = UserService(storage, runner, clock)
-    files = LocalFileStore(data_dir / "files")
+    files = files or LocalFileStore(data_dir / "files")
     accounts = AccountService(storage, auth, files, users, runner, clock)
     assets = AssetService(storage, runner, clock)
     registry = RegistryService(storage, runner, clock, files)

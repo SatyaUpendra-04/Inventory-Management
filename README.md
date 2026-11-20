@@ -57,8 +57,8 @@ The desktop is the administrators' tool; pilots and surveyors use the phone app.
 work on one database (docs/adr/0013-desktop-on-supabase.md).
 
 1. In the Supabase SQL Editor, run the new migrations
-   `IMS-app/supabase/migrations/20261120000010_desktop_logins.sql` and
-   `20261120000011_app_passwords.sql`.
+   `IMS-app/supabase/migrations/20261120000010_desktop_logins.sql`,
+   `20261120000011_app_passwords.sql` and `20261120000012_shared_files.sql`.
 2. Give each administrator a desktop login (their IMS username, a password of 12+
    characters; tell them the password in person). In the SQL Editor:
    `select ims.add_desktop_login('priya', 'their-own-long-password');`
@@ -75,6 +75,11 @@ work on one database (docs/adr/0013-desktop-on-supabase.md).
    folder. To open a copy offline: set `IMS_BACKEND=sqlite` and `IMS_DATA_DIR` to the
    backup's folder, and sign in with the same password. `uv run ims restore <file>
    --database-url <owner connection string>` copies a backup into an empty project.
+
+**Pictures and certificates** (profile pictures, licence copies, calibration certificates)
+are stored in the shared database, so every administrator and the phone see them. Each
+PC keeps a copy as a cache; a file that was only on one PC is shared the first time it is
+opened there. Backups include them (a `files` folder next to the backup).
 
 **Adding people.** On the shared database, *People > Add person* and *Reset password* set
 the person's phone sign-in: the account is created (or updated) with the temporary
