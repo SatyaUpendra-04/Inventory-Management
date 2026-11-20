@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { useAuth } from '../../../auth/AuthProvider';
 import { api, type BatteryCheckRequest } from '../../../lib/api';
 import { decimal, wholeNumber } from '../../../lib/format';
-import { useAction } from '../../../lib/useAction';
+import { QUEUED, useAction } from '../../../lib/useAction';
 import { Button, CheckRow, Choice, Field, Notice, Screen, Title } from '../../../ui/components';
 import { DateField } from '../../../ui/DateField';
+import { SavedOffline } from '../../../ui/outbox';
 
 type Charge = BatteryCheckRequest['chargeState'];
 
@@ -16,6 +17,7 @@ export default function BatteryCheck() {
   const { me } = useAuth();
   const asset = useQuery({ queryKey: ['asset', id], queryFn: () => api.assetById(id) });
   const [day, setDay] = useState<string | null>(null);
+  const [queued, setQueued] = useState(false);
   const [health, setHealth] = useState('');
   const [resistance, setResistance] = useState('');
   const [imbalance, setImbalance] = useState('');
@@ -24,7 +26,9 @@ export default function BatteryCheck() {
   const [damage, setDamage] = useState(false);
   const [notes, setNotes] = useState('');
   const [grounded, setGrounded] = useState<boolean | null>(null);
-  const action = useAction(api.recordBatteryCheck);
+  const action = useAction(api.recordBatteryCheck, {
+    action: 'recordBatteryCheck', label: (a) => `Battery check on ${asset.data?.tag ?? 'a battery'} · ${a.checkedOn}`,
+  });
 
   const today = me?.today ?? '';
   const healthPct = health.trim() ? wholeNumber(health, 0, 100) : null;
@@ -39,9 +43,11 @@ export default function BatteryCheck() {
       assetId: id, checkedOn: day ?? today, healthPct, resistanceMohm: res, imbalanceMv: imb,
       swelling, damage, chargeState: charge, notes: notes.trim(),
     });
-    if (result) setGrounded(result.grounded);
+    if (result === QUEUED) setQueued(true);
+    else if (result) setGrounded(result.grounded);
   };
 
+  if (queued) return <SavedOffline what="The battery check" />;
   if (grounded !== null) {
     return (
       <Screen>

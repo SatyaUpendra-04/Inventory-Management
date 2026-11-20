@@ -50,7 +50,9 @@ export default function LogFlight() {
   const [media, setMedia] = useState<string[]>(split(params.media));
   const [baseId, setBaseId] = useState(params.base || 'none');
   const [notes, setNotes] = useState('');
-  const action = useAction(api.logFlight);
+  const action = useAction(api.logFlight, {
+    action: 'logFlight', label: (a) => `Flight on ${query.data?.items.find((i) => i.id === a.droneId)?.tag ?? 'a drone'} · ${a.flownOn}${a.mission ? ` · ${a.mission}` : ''}`,
+  });
 
   // a timer left running (the app was closed mid-flight) comes back as it was
   useEffect(() => {

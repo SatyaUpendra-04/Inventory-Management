@@ -23,7 +23,9 @@ export default function ReturnScreen() {
   const [backText, setBackText] = useState('');
   const [storeId, setStoreId] = useState<string | null>(null);
   const [day, setDay] = useState<string | null>(null);
-  const action = useAction(api.returnDeployment);
+  const action = useAction(api.returnDeployment, {
+    action: 'returnDeployment', label: (a) => `Return to store · ${query.data?.project ?? 'project'} · ${a.returnedOn}`,
+  });
 
   if (query.isPending) return <Loading />;
   if (query.isError) return <Screen><Notice tone="danger" lines={[toApiError(query.error).message]} /></Screen>;

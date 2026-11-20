@@ -121,6 +121,18 @@ test sign-in accounts under Authentication > Users as well.
 Never put the **service_role / secret key** in the app, in `.env` files or in chat. The
 app needs only the project URL and the **anon / publishable** key.
 
+## No signal (the outbox)
+
+Logging a flight or survey, reporting a defect, recording a battery check and returning
+equipment all work without signal. If the phone is offline, the action is **saved on the
+phone** ("Saved on this phone") with its command id and sent by itself, in the order it was
+made, when there is signal again: on opening the app, every 30 seconds while something
+waits, or with **Me > Saved on this phone > Send now**. The server runs each command id
+once, so a repeated send never records anything twice. If the server refuses a saved
+action when it arrives (say the drone was grounded meanwhile), it stays in the list with
+the reason until the person removes it. Each person's outbox is their own; signing out
+keeps it for their next sign-in. (src/lib/outbox.ts, src/lib/OutboxProvider.tsx)
+
 ## Running the app
 
 ```bash
@@ -148,5 +160,6 @@ CI runs all of these on every push.
 
 ## Not yet
 
-- **The app is online only:** every action needs a signal.
+- **Check-out needs a signal** (it runs the live readiness check). Everything else done in
+  the field works without one: see "No signal" above.
 - **Admin-only work** (approvals, maintenance sign-off, cancelling logs) is done on the desktop.

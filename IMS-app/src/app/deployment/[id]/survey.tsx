@@ -28,7 +28,9 @@ export default function LogSurvey() {
   const [pointsText, setPointsText] = useState('');
   const [fixText, setFixText] = useState('');
   const [notes, setNotes] = useState('');
-  const action = useAction(api.logSurvey);
+  const action = useAction(api.logSurvey, {
+    action: 'logSurvey', label: (a) => `${a.mode.toUpperCase()} survey · ${query.data?.project ?? 'project'} · ${a.surveyedOn}`,
+  });
 
   if (query.isPending) return <Loading />;
   if (query.isError) return <Screen><Notice tone="danger" lines={[toApiError(query.error).message]} /></Screen>;

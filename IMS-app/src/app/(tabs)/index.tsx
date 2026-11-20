@@ -18,6 +18,7 @@ import { Chip, Hero, IconDot, Panel, Row, SegmentTabs, Stat, StatRow, TONE_ICON 
 import { Bars, Ring, Segments } from '../../ui/charts';
 import { Empty, Loading, Notice, Screen } from '../../ui/components';
 import { Rise } from '../../ui/motion';
+import { OutboxBanner } from '../../ui/outbox';
 import { space, type, usePalette } from '../../ui/theme';
 
 type Filter = 'open' | 'completed' | 'all';
@@ -90,6 +91,7 @@ function AdminHome() {
   const urgent = (alerts.data?.items ?? []).filter((a) => a.tone === 'danger' || a.tone === 'warning').slice(0, 3);
   return (
     <Screen refreshing={fleet.isRefetching} onRefresh={() => { void fleet.refetch(); void alerts.refetch(); }}>
+      <OutboxBanner />
       <Hero initials={me!.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('')} eyebrow={greeting()}
             title={me!.fullName.split(' ')[0]} subtitle="Administrator · the whole operation at a glance">
         {f ? (
@@ -163,6 +165,7 @@ function CrewHome() {
   const [lTone, lText] = LICENCE[d?.licence.state ?? (me!.licence ? me!.licence.status : 'none')];
   return (
     <Screen refreshing={mine.isRefetching} onRefresh={() => void mine.refetch()}>
+      <OutboxBanner />
       <Hero initials={me!.fullName.split(' ').map((w) => w[0]).slice(0, 2).join('')} eyebrow={greeting()}
             title={me!.fullName.split(' ')[0]} subtitle={me!.role === 'pilot' ? 'Pilot' : 'Surveyor'}
             status={me!.licence && me!.licence.status !== 'valid' ? {

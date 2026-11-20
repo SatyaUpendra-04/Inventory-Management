@@ -2,21 +2,27 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { api } from '../../../lib/api';
-import { useAction } from '../../../lib/useAction';
+import { QUEUED, useAction } from '../../../lib/useAction';
 import { Body, Button, CheckRow, Field, Notice, Screen, Title } from '../../../ui/components';
+import { SavedOffline } from '../../../ui/outbox';
 
 export default function ReportDefect() {
   const { id, tag } = useLocalSearchParams<{ id: string; tag?: string }>();
   const [description, setDescription] = useState('');
   const [unsafe, setUnsafe] = useState(false);
-  const action = useAction(api.reportDefect);
+  const action = useAction(api.reportDefect, {
+    action: 'reportDefect', label: () => `Defect on ${tag ?? 'an item'}`,
+  });
+  const [queued, setQueued] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
   const submit = async () => {
     const result = await action.run({ assetId: id, description: description.trim(), unsafe });
-    if (result) setDone(result.number);
+    if (result === QUEUED) setQueued(true);
+    else if (result) setDone(result.number);
   };
 
+  if (queued) return <SavedOffline what="The defect report" />;
   if (done) {
     return (
       <Screen>

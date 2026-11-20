@@ -8,6 +8,7 @@ import { dateText, hoursText, plural, PROJECT_STATUS } from '../../../lib/format
 import { Body, Button, Card, Empty, Loading, Notice, Pill, Screen, Section, Title } from '../../../ui/components';
 import { FlightTimeline } from '../../../ui/FlightTimeline';
 import { space } from '../../../ui/theme';
+import { OutboxBanner } from '../../../ui/outbox';
 
 export default function ProjectScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,6 +24,7 @@ export default function ProjectScreen() {
   const next = nextFlight(p.flights, [...out, ...back].map((d) => d.id));
   return (
     <Screen refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
+      <OutboxBanner />
       <Stack.Screen options={{ title: p.code }} />
       <Title sub={p.site}>{p.name}</Title>
       <Pill tone={tone}>{label}</Pill>

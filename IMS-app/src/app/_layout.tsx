@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { ApiError } from '../lib/api';
 import { ConfigError, readConfig } from '../lib/config';
+import { OutboxProvider } from '../lib/OutboxProvider';
 import { Body, Button, Empty, Loading, Title } from '../ui/components';
 import { space, usePalette } from '../ui/theme';
 
@@ -104,7 +105,9 @@ export default function RootLayout() {
       ) : (
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <Navigator />
+            <OutboxProvider>
+              <Navigator />
+            </OutboxProvider>
           </AuthProvider>
         </QueryClientProvider>
       )}
