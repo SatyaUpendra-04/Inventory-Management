@@ -318,7 +318,7 @@ class EquipmentViewModel(QObject):
                 self._sv.catalogue.install_defaults(self._session.context())
                 self._sv.kits.install_default_templates(self._session.context())
 
-            self._tasks.submit(install, lambda _: self.refresh(), self._fail)
+            self._tasks.submit(install, lambda _: self.refresh(), self._fail, background=True)
         else:
             self.refresh()
 
@@ -342,7 +342,7 @@ class EquipmentViewModel(QObject):
             self._all, self._types, self._sites = result
             self._apply_filter()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     @Slot(str)
     def setSearch(self, value: str) -> None:  # noqa: N802

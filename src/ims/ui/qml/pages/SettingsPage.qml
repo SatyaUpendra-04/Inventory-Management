@@ -229,6 +229,53 @@ Flickable {
             }
         }
 
+        // ---------------------------------------------------------- data
+        Card {
+            Layout.fillWidth: true
+            Layout.preferredHeight: dataBox.implicitHeight + Theme.space.lg * 2
+            padding: Theme.space.lg
+            visible: Session.isAdmin
+
+            ColumnLayout {
+                id: dataBox
+                anchors.left: parent.left
+                anchors.right: parent.right
+                spacing: Theme.space.md
+
+                SectionHeader {
+                    Layout.fillWidth: true
+                    title: qsTr("Data")
+                    description: Data.shared
+                                 ? qsTr("Everyone works on one shared database. Keep a copy on this PC: it opens offline with your password.")
+                                 : qsTr("The data is in a file on this PC.")
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.space.md
+                    Icon { name: Data.shared ? "layers" : "monitor"; size: 20; color: Theme.colors.accentText }
+                    Txt { Layout.fillWidth: true; text: Data.where; variant: "bodyStrong"; elide: Text.ElideRight }
+                    AppButton {
+                        visible: Data.shared
+                        variant: "primary"
+                        text: Data.busy ? qsTr("Backing up…") : qsTr("Back up now")
+                        busy: Data.busy
+                        enabled: !Data.busy
+                        Accessible.name: qsTr("Back up now")
+                        onClicked: Data.backupNow()
+                    }
+                }
+                Txt {
+                    Layout.fillWidth: true
+                    visible: Data.shared
+                    text: Data.last ? qsTr("Last backup: %1").arg(Data.last) : qsTr("Backups go to %1").arg(Data.folder)
+                    muted: true
+                    variant: "caption"
+                    wrapMode: Text.WrapAnywhere
+                }
+                ErrorBanner { Layout.fillWidth: true; text: Data.error; visible: Data.error !== "" }
+            }
+        }
+
         // ---------------------------------------------------------- about
         Card {
             Layout.fillWidth: true

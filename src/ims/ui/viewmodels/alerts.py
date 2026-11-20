@@ -127,4 +127,4 @@ class AlertsViewModel(QObject):
             self._error = describe_error(exc)
             self.changed.emit()
 
-        self._tasks.submit(work, done, failed)
+        self._tasks.submit(work, done, failed, background=True)

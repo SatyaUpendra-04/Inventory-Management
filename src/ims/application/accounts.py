@@ -132,6 +132,10 @@ class AccountService:
     # ------------------------------------------------------------------ sign-in
 
     def sign_in(self, username: str, password: str) -> SignInResult:
+        if username.strip():
+            problem = self._auth.open_session(username, password)
+            if problem is not None:  # no session, so nothing to write to; the backend logs it
+                return SignInResult(SignInStatus.INVALID, problem)
         user = self._s.users.find_by_username(username) if username.strip() else None
         if user is None or user.is_deleted:
             self._auth.verify_unknown(password)
@@ -158,6 +162,9 @@ class AccountService:
         if user.must_change_password:
             return SignInResult(SignInStatus.MUST_CHANGE_PASSWORD, "", user)
         return SignInResult(SignInStatus.OK, "", user)
+
+    def sign_out(self) -> None:
+        self._auth.close_session()
 
     def change_password(
         self, ctx: CommandContext, *, current: str, new: str, confirm: str

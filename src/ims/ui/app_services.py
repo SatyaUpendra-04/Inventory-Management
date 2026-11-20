@@ -22,6 +22,7 @@ from ims.application.reservations import ReservationService
 from ims.application.sites import SiteService
 from ims.application.stock import StockService
 from ims.application.users import UserService
+from ims.ports.backup import DataLocation
 from ims.ports.clock import Clock
 
 
@@ -46,3 +47,4 @@ class Services:
     reports: ReportService
     equipment_import: EquipmentImportService
     clock: Clock
+    data: DataLocation | None = None  # the shared database's backups; None on a local file

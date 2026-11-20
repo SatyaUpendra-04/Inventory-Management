@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Callable, Hashable
-from typing import Protocol
+from typing import Any, Protocol
 
 from ims.domain.assets.asset import Asset
 from ims.domain.assets.calibration import CalibrationRecord
@@ -120,6 +120,9 @@ class _Stream[E]:
 
     def get(self, stream_id: Hashable) -> list[E]:
         return list(self.streams.get(stream_id, []))
+
+    def grouped(self) -> dict[Any, list[E]]:
+        return {k: list(v) for k, v in self.streams.items()}
 
 
 class MemoryUsers:
@@ -247,6 +250,9 @@ class MemoryStatusEvents:
     def for_asset(self, asset_id: AssetId) -> list[StatusEvent]:
         return self._s.get(asset_id)
 
+    def by_asset(self) -> dict[AssetId, list[StatusEvent]]:
+        return self._s.grouped()
+
     def append(self, event: StatusEvent) -> None:
         self._s.append(event, event.id, event.sequence)
 
@@ -257,6 +263,9 @@ class MemoryUsage:
 
     def for_asset(self, asset_id: AssetId) -> list[UsageEntry]:
         return self._s.get(asset_id)
+
+    def by_asset(self) -> dict[AssetId, list[UsageEntry]]:
+        return self._s.grouped()
 
     def append(self, entry: UsageEntry) -> None:
         if entry.reverses is not None and any(
@@ -565,6 +574,9 @@ class MemoryCompletions:
     def for_asset(self, asset_id: AssetId) -> list[TaskCompletion]:
         return self._s.get(asset_id)
 
+    def by_asset(self) -> dict[AssetId, list[TaskCompletion]]:
+        return self._s.grouped()
+
     def append(self, completion: TaskCompletion) -> None:
         self._s.append(completion, completion.id, completion.sequence)
 
@@ -635,6 +647,9 @@ class MemoryBatteryChecks:
     def for_asset(self, asset_id: AssetId) -> list[BatteryCheck]:
         return self._s.get(asset_id)
 
+    def by_asset(self) -> dict[AssetId, list[BatteryCheck]]:
+        return self._s.grouped()
+
     def append(self, check: BatteryCheck) -> None:
         self._s.append(check, check.id, check.sequence)
 
@@ -645,6 +660,9 @@ class MemoryCalibrations:
 
     def for_asset(self, asset_id: AssetId) -> list[CalibrationRecord]:
         return self._s.get(asset_id)
+
+    def by_asset(self) -> dict[AssetId, list[CalibrationRecord]]:
+        return self._s.grouped()
 
     def append(self, record: CalibrationRecord) -> None:
         self._s.append(record, record.id, record.sequence)

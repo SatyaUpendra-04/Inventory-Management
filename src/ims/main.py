@@ -5,6 +5,7 @@ This is the only module allowed to import from ``ims.adapters`` (enforced by imp
 
 from __future__ import annotations
 
+import argparse
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -12,10 +13,18 @@ from pathlib import Path
 import structlog
 from PySide6.QtCore import QSettings
 from PySide6.QtGui import QGuiApplication
+from sqlalchemy import create_engine as create_db_engine
 
 from ims import APP_ID, APP_NAME, __version__
 from ims.adapters.files import LocalFileStore
 from ims.adapters.local_auth import LocalAuthProvider
+from ims.adapters.postgres import (
+    ConnectionSettings,
+    PostgresAuth,
+    PostgresSession,
+    open_postgres_storage,
+)
+from ims.adapters.postgres.backup import SupabaseData, restore_from_sqlite
 from ims.adapters.sqlite import DB_FILE_NAME, open_sqlite_storage
 from ims.adapters.sqlite.repositories import SqliteCredentialStore
 from ims.adapters.system_clock import SystemClock
@@ -39,7 +48,10 @@ from ims.application.sites import SiteService
 from ims.application.stock import StockService
 from ims.application.users import UserService
 from ims.logging_setup import configure_logging, log_uncaught_exception, shutdown_logging
-from ims.settings import Backend, Settings
+from ims.ports.auth import AuthProvider
+from ims.ports.backup import DataLocation
+from ims.ports.repository import Storage
+from ims.settings import Backend, Settings, settings_file
 from ims.ui.app import Services, create_engine
 
 
@@ -49,16 +61,41 @@ def build_services(data_dir: Path) -> tuple[Services, Callable[[], None]]:
     Returns the services and a ``close`` function that releases the database.
     """
     storage, engine = open_sqlite_storage(data_dir / DB_FILE_NAME)
+    auth = LocalAuthProvider(SqliteCredentialStore(engine))
+    return _services(storage, auth, data_dir, SystemClock(), None), engine.dispose
+
+
+def build_shared_services(settings: Settings) -> tuple[Services, Callable[[], None]]:
+    """Wires the shared database (Supabase): each administrator signs in with their own
+    database login (ADR-0013). Files (pictures, certificates) stay on this PC for now."""
+    session = PostgresSession(
+        ConnectionSettings(
+            host=settings.db_host,
+            project_ref=settings.db_project_ref,
+            port=settings.db_port,
+            database=settings.db_name,
+            require_ssl=settings.db_host not in {"localhost", "127.0.0.1", "::1"},
+        )
+    )
     clock = SystemClock()
+    data = SupabaseData(session, settings.db_project_ref or settings.db_host,
+                        settings.data_dir / "backups", clock)  # fmt: skip
+    storage = open_postgres_storage(session)
+    services = _services(storage, PostgresAuth(session), settings.data_dir, clock, data)
+    return services, session.close
+
+
+def _services(
+    storage: Storage, auth: AuthProvider, data_dir: Path, clock: SystemClock,
+    data: DataLocation | None,
+) -> Services:  # fmt: skip
     runner = CommandRunner(storage, clock)
     users = UserService(storage, runner, clock)
     files = LocalFileStore(data_dir / "files")
-    accounts = AccountService(
-        storage, LocalAuthProvider(SqliteCredentialStore(engine)), files, users, runner, clock
-    )
+    accounts = AccountService(storage, auth, files, users, runner, clock)
     assets = AssetService(storage, runner, clock)
     registry = RegistryService(storage, runner, clock, files)
-    services = Services(
+    return Services(
         accounts=accounts,
         users=users,
         sites=SiteService(storage, runner, clock),
@@ -78,12 +115,57 @@ def build_services(data_dir: Path) -> tuple[Services, Callable[[], None]]:
         reports=ReportService(storage, clock),
         equipment_import=EquipmentImportService(storage, assets, registry),
         clock=clock,
+        data=data,
     )
-    return services, engine.dispose
+
+
+def _say(text: str) -> None:
+    sys.stdout.write(text + chr(10))
+
+
+def command_line(args: Sequence[str]) -> int | None:
+    """``ims connect``, ``ims use-local`` and ``ims restore``; None to start the app."""
+    if not args or args[0] not in {"connect", "use-local", "restore"}:
+        return None
+    parser = argparse.ArgumentParser(prog="ims")
+    sub = parser.add_subparsers(dest="command", required=True)
+    connect = sub.add_parser("connect", help="use the shared Supabase database")
+    connect.add_argument("--host", required=True, help="the session pooler host")
+    connect.add_argument("--project-ref", required=True, help="the Supabase project ref")
+    connect.add_argument("--port", type=int, default=5432)
+    sub.add_parser("use-local", help="go back to the database file on this PC")
+    restore = sub.add_parser("restore", help="copy a backup into an empty shared database")
+    restore.add_argument("backup", type=Path, help="the backup's ims.sqlite3 file")
+    restore.add_argument("--database-url", required=True,
+                         help="the owner's connection string (Supabase > Connect)")  # fmt: skip
+    options = parser.parse_args(list(args))
+    file = settings_file()
+    current = Settings.from_env(file=file)
+    if options.command == "connect":
+        chosen = current.model_copy(update={
+            "backend": Backend.SUPABASE, "db_host": options.host,
+            "db_project_ref": options.project_ref, "db_port": options.port,
+        })  # fmt: skip
+        chosen.save_connection(file)
+        _say(f"IMS will use Supabase project {options.project_ref}. Settings: {file}")
+    elif options.command == "use-local":
+        current.model_copy(update={"backend": Backend.SQLITE}).save_connection(file)
+        _say(f"IMS will use the database file on this PC. Settings: {file}")
+    else:
+        url = options.database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+        owner = create_db_engine(url)
+        added = restore_from_sqlite(options.backup, owner)
+        owner.dispose()
+        _say(f"Restored {sum(added.values())} rows: " + ", ".join(
+            f"{t} {n}" for t, n in added.items() if n))  # fmt: skip
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    settings = Settings.from_env()
+    handled = command_line(list(argv) if argv is not None else sys.argv[1:])
+    if handled is not None:
+        return handled
+    settings = Settings.from_env(file=settings_file())
     log_path = configure_logging(settings.log_dir, settings.log_level)
     sys.excepthook = log_uncaught_exception
     log = structlog.get_logger(__name__)
@@ -94,8 +176,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         backend=settings.backend.value,
         log_file=str(log_path),
     )
-    if settings.backend is not Backend.SQLITE:
-        log.error("backend_not_available_yet", backend=settings.backend.value)
+    if settings.backend is Backend.SHAREPOINT or (
+        settings.backend is Backend.SUPABASE and not settings.db_host
+    ):
+        log.error("backend_not_available", backend=settings.backend.value)
+        _say("This backend is not set up. Run: ims connect --host <host> --project-ref <ref>")
         shutdown_logging()
         return 2
 
@@ -109,7 +194,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     app.setOrganizationName(APP_ID)
     app.setApplicationVersion(__version__)
 
-    services, close_backend = build_services(settings.data_dir)
+    services, close_backend = (
+        build_shared_services(settings)
+        if settings.backend is Backend.SUPABASE
+        else build_services(settings.data_dir)
+    )
     ui = create_engine(
         QSettings(APP_ID, APP_NAME),
         services,

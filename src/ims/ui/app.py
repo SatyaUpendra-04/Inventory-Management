@@ -22,6 +22,7 @@ from ims.ui.theme.icons import IconProvider
 from ims.ui.theme.manager import ThemeManager
 from ims.ui.viewmodels.alerts import AlertsViewModel
 from ims.ui.viewmodels.batteries import BatteriesViewModel
+from ims.ui.viewmodels.data import DataViewModel
 from ims.ui.viewmodels.deployments import DeploymentsViewModel
 from ims.ui.viewmodels.equipment import EquipmentViewModel
 from ims.ui.viewmodels.equipment_import import EquipmentImportViewModel
@@ -67,6 +68,7 @@ class UiContext:
     importer: EquipmentImportViewModel
     search: SearchViewModel
     sample_table: SortableModel
+    data: DataViewModel
 
 
 def create_engine(
@@ -113,6 +115,8 @@ def create_engine(
     importer.saved.connect(lambda _message: equipment.refresh())
     importer.saved.connect(lambda _message: alerts.refreshSoon())
     help_model = HelpViewModel(session, parent=engine)
+    data = DataViewModel(session, services.data, tasks, engine)
+    data.backedUp.connect(lambda message: toasts.show("success", message, ""))
     search = SearchViewModel(session, services, tasks, shell, help_model, engine)
     sample_table = SortableModel(SampleEquipmentModel(engine), engine)
 
@@ -157,6 +161,7 @@ def create_engine(
         "Alerts": alerts,
         "Reports": reports,
         "Help": help_model,
+        "Data": data,
         "Importer": importer,
         "Search": search,
         "SampleTable": sample_table,
@@ -200,6 +205,7 @@ def create_engine(
         importer,
         search,
         sample_table,
+        data,
     )
 
 

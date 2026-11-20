@@ -163,6 +163,7 @@ class BatteriesViewModel(QObject):
                 lambda: self._sv.batteries.install_default_policies(self._session.context()),
                 lambda _: self.refresh(),
                 self._fail,
+                background=True,
             )
         else:
             self.refresh()
@@ -239,7 +240,7 @@ class BatteriesViewModel(QObject):
             self._all, self._policies = result
             self._apply_filter()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     @Slot(str)
     def setFilter(self, value: str) -> None:  # noqa: N802

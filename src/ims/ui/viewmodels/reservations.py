@@ -202,7 +202,7 @@ class ReservationsViewModel(QObject):
             self._all = rows
             self._apply_filter()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
         self.loadCalendar("")
 
     @Slot(str)
@@ -481,7 +481,7 @@ class ReservationsViewModel(QObject):
             self._calendar = result
             self.calendarChanged.emit()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     @Slot(int)
     def shiftCalendar(self, weeks: int) -> None:  # noqa: N802

@@ -32,7 +32,7 @@ from ims.domain.operations.field_logs import Sortie, SurveyMode, SurveySession
 from ims.domain.operations.project import Project, ProjectStatus
 from ims.domain.sites.site import Site, SiteKind
 from ims.ports.repository import Storage
-from tests.fakes import START
+from tests.fakes import START, make_user
 
 pytestmark = pytest.mark.contract
 
@@ -56,10 +56,17 @@ def _asset(storage: Storage, code: str, tag: str) -> Asset:
     return asset
 
 
+def _person(storage: Storage) -> UserId:
+    """A real person: the shared database checks that people on records exist."""
+    user = make_user()
+    storage.users.add(user)
+    return user.id
+
+
 def _project(storage: Storage, site: Site, code: str, starts_on: date = DAY) -> Project:
     project = Project(
         id=ProjectId(uuid7()), code=code, name=f"Survey {code}", site_id=site.id,
-        starts_on=starts_on, chief_pilot_id=UserId(uuid7()),
+        starts_on=starts_on, chief_pilot_id=_person(storage),
     )  # fmt: skip
     storage.projects.add(project)
     return project
@@ -101,7 +108,7 @@ class TestDeploymentsAndLogs:
         drone = _asset(storage, "DRONE_AIRFRAME", "DRN-0001")
         battery = _asset(storage, "DRONE_BATTERY", "BAT-0001")
         receiver = _asset(storage, "GNSS_RECEIVER", "GNS-0001")
-        crew = UserId(uuid7())
+        crew = _person(storage)
         first = Deployment(
             id=DeploymentId(uuid7()), project_id=project.id,
             asset_ids=(drone.id, battery.id, receiver.id), kit_ids=(KitId(uuid7()),),

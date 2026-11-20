@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from ims.application.airworthiness import battery_state_of, task_states
 from ims.application.context import Actor
+from ims.application.preload import preloaded
 from ims.domain.assets.calibration import failed_reason
 from ims.domain.assets.catalogue import Category, TrackingMode
 from ims.domain.assets.documents import AssetDocument, compliance_problems
@@ -49,24 +50,27 @@ class AlertService:
     def alerts(self, actor: Actor) -> list[Alert]:
         """Everything this person should know about, most urgent first."""
         actor.require(Permission.ASSET_VIEW)
+        return self._alerts(preloaded(self._s), actor)
+
+    def _alerts(self, s: Storage, actor: Actor) -> list[Alert]:
         today = self._clock.today()
-        types = {t.id: t for t in self._s.item_types.list(include_inactive=True)}
+        types = {t.id: t for t in s.item_types.list(include_inactive=True)}
         documents: dict[AssetId, list[AssetDocument]] = {}
-        for document in self._s.documents.list():
+        for document in s.documents.list():
             documents.setdefault(document.asset_id, []).append(document)
         alerts: list[Alert] = []
         add = alerts.append
 
-        for asset in self._s.assets.list():
+        for asset in s.assets.list():
             item_type = types.get(asset.item_type_id)
             if item_type is None or not item_type.is_individually_tracked:
                 continue
-            status = replay(self._s.status_events.for_asset(asset.id))
+            status = replay(s.status_events.for_asset(asset.id))
             if status.serviceability is Serviceability.RETIRED:
                 continue
             title = f"{asset.asset_tag} · {item_type.name}"
             aid = str(asset.id)
-            for due in task_states(self._s, asset.id, today):
+            for due in task_states(s, asset.id, today):
                 if due.state is DueState.OVERDUE:
                     word = "life limit reached" if due.task.life_limit else "overdue"
                     add(
@@ -102,7 +106,7 @@ class AlertService:
                         )
                     )
             if item_type.category is Category.BATTERY:
-                battery = battery_state_of(self._s, asset.id, today)
+                battery = battery_state_of(s, asset.id, today)
                 if battery is not None:
                     for reason in battery.reasons:
                         add(
@@ -132,7 +136,7 @@ class AlertService:
                                 aid,
                             )
                         )
-            calibration = failed_reason(self._s.calibrations.for_asset(asset.id))
+            calibration = failed_reason(s.calibrations.for_asset(asset.id))
             if calibration is not None:
                 add(
                     Alert(
@@ -150,8 +154,8 @@ class AlertService:
                 add(Alert(severity, "document", title, message, "equipment", aid))
 
         manager = actor.has(Permission.MAINTENANCE_MANAGE)
-        for defect in self._s.defects.list():
-            owner = self._s.assets.get(defect.asset_id)
+        for defect in s.defects.list():
+            owner = s.assets.get(defect.asset_id)
             title = f"{owner.asset_tag if owner else '?'} · {defect.number}"
             if defect.state is DefectState.GROUNDED:
                 add(
@@ -187,7 +191,7 @@ class AlertService:
                     )
                 )
 
-        for user in self._s.users.list():
+        for user in s.users.list():
             if not user.is_active or user.licence is None:
                 continue
             if user.id != actor.user_id and not actor.has(Permission.USER_MANAGE):
@@ -218,12 +222,12 @@ class AlertService:
                 )
 
         if actor.has(Permission.STOCK_VIEW):
-            sites = {s.id: s for s in self._s.sites.list(include_deleted=True)}
+            sites = {s.id: s for s in s.sites.list(include_deleted=True)}
             for item_type in types.values():
                 if item_type.tracking is not TrackingMode.CONSUMABLE:
                     continue
-                stock = position(self._s.stock.for_item_type(item_type.id))
-                for level in self._s.reorder_levels.list():
+                stock = position(s.stock.for_item_type(item_type.id))
+                for level in s.reorder_levels.list():
                     if level.item_type_id != item_type.id:
                         continue
                     on_hand = stock.on_hand_at(level.location_id)
@@ -241,9 +245,7 @@ class AlertService:
                         )
 
         if actor.has(Permission.RESERVATION_APPROVE):
-            waiting = [
-                r for r in self._s.reservations.list() if r.status is ReservationStatus.REQUESTED
-            ]
+            waiting = [r for r in s.reservations.list() if r.status is ReservationStatus.REQUESTED]
             if waiting:
                 add(
                     Alert(

@@ -193,7 +193,9 @@ class TestFlights:
         second = flights[1]
         assert (second["mission"], second["tookOffAt"], second["landedAt"]) == (
             "North pit, block A", "10:05", "10:38")  # fmt: skip
-        assert second["batteries"] == ["BAT-0001"] and second["batteryIds"] == [str(w.id("BAT-0001"))]
+        assert second["batteries"] == ["BAT-0001"] and second["batteryIds"] == [
+            str(w.id("BAT-0001"))
+        ]
         assert second["deploymentId"] == d["id"] and second["void"]
 
     def test_a_flight_past_a_limit_grounds_the_drone(self, world: World) -> None:

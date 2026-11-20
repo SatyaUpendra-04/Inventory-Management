@@ -141,6 +141,7 @@ class SitesViewModel(QObject):
             lambda: [_row(s) for s in self._sites.list_sites(actor)],
             done,
             lambda exc: self._fail(exc),
+            background=True,
         )
 
     def _fail(self, exc: BaseException) -> None:

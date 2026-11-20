@@ -86,6 +86,12 @@ class LocalAuthProvider:
     def verify_unknown(self, password: str) -> None:
         self._matches(self._dummy_hash, password)
 
+    def open_session(self, username: str, password: str) -> str | None:
+        return None  # the local database is always open
+
+    def close_session(self) -> None:
+        return None
+
     def set_password(self, user_id: UserId, password: str) -> None:
         self._store.put(
             Credential(

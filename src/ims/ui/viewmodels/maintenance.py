@@ -217,7 +217,7 @@ class MaintenanceViewModel(QObject):
                 self._sv.maintenance.install_default_programme(self._session.context())
                 self._sv.maintenance.ground_overdue(self._session.context())
 
-            self._tasks.submit(setup, lambda _: self.refresh(), self._fail)
+            self._tasks.submit(setup, lambda _: self.refresh(), self._fail, background=True)
         else:
             self.refresh()
 
@@ -294,7 +294,7 @@ class MaintenanceViewModel(QObject):
             self._programme = result["programme"]
             self.changed.emit()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     def _defect_row(
         self, d: Defect, item: Callable[[AssetId], tuple[str, str]], people: dict[Any, str]

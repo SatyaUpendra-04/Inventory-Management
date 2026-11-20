@@ -132,7 +132,7 @@ class KitsViewModel(QObject):
             self._model.reset(rows)
             self.changed.emit()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     @Slot()
     def clearError(self) -> None:  # noqa: N802

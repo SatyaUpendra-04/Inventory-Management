@@ -182,7 +182,7 @@ class SearchViewModel(QObject):
             self._index = entries
             self._run()
 
-        self._tasks.submit(work, done, lambda _error: None)
+        self._tasks.submit(work, done, lambda _error: None, background=True)
 
     # ------------------------------------------------------------------ query
 

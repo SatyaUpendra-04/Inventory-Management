@@ -107,10 +107,20 @@ class StatusEventRepository(Protocol):
     def for_asset(self, asset_id: AssetId) -> list[StatusEvent]: ...
     def append(self, event: StatusEvent) -> None: ...
 
+    def by_asset(self) -> dict[AssetId, list[StatusEvent]]:
+        """Every entry, grouped by asset, in sequence (one read for screens over all
+        equipment, such as the alerts)."""
+        ...
+
 
 class UsageRepository(Protocol):
     def for_asset(self, asset_id: AssetId) -> list[UsageEntry]: ...
     def append(self, entry: UsageEntry) -> None: ...
+
+    def by_asset(self) -> dict[AssetId, list[UsageEntry]]:
+        """Every entry, grouped by asset, in sequence (one read for screens over all
+        equipment, such as the alerts)."""
+        ...
 
 
 class StockRepository(Protocol):
@@ -252,6 +262,11 @@ class CompletionRepository(Protocol):
     def for_asset(self, asset_id: AssetId) -> list[TaskCompletion]: ...
     def append(self, completion: TaskCompletion) -> None: ...
 
+    def by_asset(self) -> dict[AssetId, list[TaskCompletion]]:
+        """Every entry, grouped by asset, in sequence (one read for screens over all
+        equipment, such as the alerts)."""
+        ...
+
 
 class DefectRepository(Protocol):
     def get(self, defect_id: DefectId) -> Defect | None: ...
@@ -288,12 +303,22 @@ class BatteryCheckRepository(Protocol):
     def for_asset(self, asset_id: AssetId) -> list[BatteryCheck]: ...
     def append(self, check: BatteryCheck) -> None: ...
 
+    def by_asset(self) -> dict[AssetId, list[BatteryCheck]]:
+        """Every entry, grouped by asset, in sequence (one read for screens over all
+        equipment, such as the alerts)."""
+        ...
+
 
 class CalibrationRepository(Protocol):
     """GNSS calibration and verification records, per item (append-only, sequenced)."""
 
     def for_asset(self, asset_id: AssetId) -> list[CalibrationRecord]: ...
     def append(self, record: CalibrationRecord) -> None: ...
+
+    def by_asset(self) -> dict[AssetId, list[CalibrationRecord]]:
+        """Every entry, grouped by asset, in sequence (one read for screens over all
+        equipment, such as the alerts)."""
+        ...
 
 
 class AuditRepository(Protocol):

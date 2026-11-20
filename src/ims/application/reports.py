@@ -13,6 +13,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from ims.application.airworthiness import battery_state_of, grounding_reasons, task_states
 from ims.application.context import Actor
+from ims.application.preload import preloaded
 from ims.domain.assets.asset import Asset
 from ims.domain.assets.catalogue import Category, ItemType, Meter, TrackingMode
 from ims.domain.assets.status import USABLE, Custody, Serviceability, replay
@@ -308,31 +309,32 @@ class ReportService:
     def predictions(self, actor: Actor) -> list[Prediction]:
         """Risk score per item, with the next task and its predicted date, worst first."""
         actor.require(Permission.ASSET_VIEW)
+        view = preloaded(self._s)  # one read per ledger, not one per asset
         today = self._clock.today()
-        types = {t.id: t for t in self._s.item_types.list(include_inactive=True)}
-        programmed = {t.item_type_id for t in self._s.maintenance_tasks.list()}
+        types = {t.id: t for t in view.item_types.list(include_inactive=True)}
+        programmed = {t.item_type_id for t in view.maintenance_tasks.list()}
         defects: dict[AssetId, list[str]] = {}
-        for d in self._s.defects.list():
+        for d in view.defects.list():
             if d.state is DefectState.DEFERRED:
                 defects.setdefault(d.asset_id, []).append(f"{d.number} deferred: {d.limitation}")
         rows: list[Prediction] = []
-        for asset in self._s.assets.list():
+        for asset in view.assets.list():
             item_type = types.get(asset.item_type_id)
             if item_type is None:
                 continue
             is_battery = item_type.category is Category.BATTERY
             if asset.item_type_id not in programmed and not is_battery:
                 continue
-            status = replay(self._s.status_events.for_asset(asset.id))
+            status = replay(view.status_events.for_asset(asset.id))
             if status.serviceability is Serviceability.RETIRED:
                 continue
-            entries = self._s.usage.for_asset(asset.id)
+            entries = view.usage.for_asset(asset.id)
             rates = {m: usage_rate(entries, m, today) for m in item_type.meters}
             signals: list[tuple[int, str]] = []
-            for reason in grounding_reasons(self._s, asset.id, today):
+            for reason in grounding_reasons(view, asset.id, today):
                 signals.append((100, reason))
             next_task, next_days = "", None
-            for due in task_states(self._s, asset.id, today):
+            for due in task_states(view, asset.id, today):
                 days = predicted_days(due, rates)
                 if days is not None and (next_days is None or days < next_days):
                     next_task, next_days = due.task.name, days
@@ -343,11 +345,11 @@ class ReportService:
                 signals.append((50, text))
             trend_text = ""
             if is_battery:
-                battery = battery_state_of(self._s, asset.id, today)
-                policy = self._s.battery_policies.get(policy_id(item_type.id))
+                battery = battery_state_of(view, asset.id, today)
+                policy = view.battery_policies.get(policy_id(item_type.id))
                 readings = [
                     (c.checked_on, int(c.health_pct))
-                    for c in self._s.battery_checks.for_asset(asset.id)
+                    for c in view.battery_checks.for_asset(asset.id)
                     if c.health_pct is not None
                 ]
                 trend = health_trend(readings, policy.health_floor if policy else 70, today)
@@ -389,16 +391,17 @@ class ReportService:
 
     def dashboard(self, actor: Actor) -> Dashboard:
         actor.require(Permission.ASSET_VIEW)
+        view = preloaded(self._s)  # one read per ledger, not one per asset
         today = self._clock.today()
-        types = {t.id: t for t in self._s.item_types.list(include_inactive=True)}
+        types = {t.id: t for t in view.item_types.list(include_inactive=True)}
         by_category: Counter[str] = Counter()
         available = out = maintenance = grounded = 0
         tracked: list[Asset] = []
-        for asset in self._s.assets.list():
+        for asset in view.assets.list():
             item_type = types.get(asset.item_type_id)
             if item_type is None or not item_type.is_individually_tracked:
                 continue
-            status = replay(self._s.status_events.for_asset(asset.id))
+            status = replay(view.status_events.for_asset(asset.id))
             if status.serviceability is Serviceability.RETIRED:
                 continue
             tracked.append(asset)
@@ -406,7 +409,7 @@ class ReportService:
             # One state per item, so the parts add up: grounded (by status or by any rule
             # that would stop a check-out), then in maintenance, out, available.
             if status.serviceability is Serviceability.UNSERVICEABLE or grounding_reasons(
-                self._s, asset.id, today
+                view, asset.id, today
             ):
                 grounded += 1
             elif status.custody is Custody.IN_MAINTENANCE:
@@ -421,10 +424,10 @@ class ReportService:
         overdue = sum(
             1
             for asset in tracked
-            for due in task_states(self._s, asset.id, today)
+            for due in task_states(view, asset.id, today)
             if due.state.value == "overdue"
         )
-        flights = [s for s in self._s.sorties.list() if not s.is_void]
+        flights = [s for s in view.sorties.list() if not s.is_void]
         month_starts: list[date] = []
         cursor = month_key(today)
         for _ in range(12):
@@ -445,7 +448,7 @@ class ReportService:
             for a in workers
             if any(
                 e.occurred_on > recent and e.amount > 0 and e.source.value in {"sortie", "return"}
-                for e in self._s.usage.for_asset(a.id)
+                for e in view.usage.for_asset(a.id)
             )
         }
         utilisation = (
@@ -454,7 +457,7 @@ class ReportService:
             else ZERO
         )
         forecasts = self.gcp_forecast(actor) if actor.has(Permission.STOCK_VIEW) else []
-        projects = {p.id: p for p in self._s.projects.list()}
+        projects = {p.id: p for p in view.projects.list()}
         upcoming = sorted(
             (
                 r.starts_on,
@@ -462,7 +465,7 @@ class ReportService:
                 + plural(len(r.asset_ids), "item")
                 + (" (waiting for approval)" if r.status is ReservationStatus.REQUESTED else ""),
             )
-            for r in self._s.reservations.list()
+            for r in view.reservations.list()
             if r.is_live and today <= r.starts_on <= today + timedelta(days=14)
         )[:6]
         return Dashboard(
@@ -472,7 +475,7 @@ class ReportService:
             out=out,
             in_maintenance=maintenance,
             grounded=grounded,
-            open_defects=sum(1 for d in self._s.defects.list() if d.is_open),
+            open_defects=sum(1 for d in view.defects.list() if d.is_open),
             overdue_tasks=overdue,
             projects_active=sum(1 for p in projects.values() if p.status.value == "active"),
             flight_hours_30d=flight_hours_30d,

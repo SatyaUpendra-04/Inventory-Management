@@ -23,6 +23,7 @@ from ims.domain.common.ids import (
     uuid7,
 )
 from ims.domain.kits import DEFAULT_TEMPLATES, Kit
+from ims.domain.sites.site import Site, SiteKind
 from ims.domain.stock.reorder import ReorderLevel, reorder_level_id
 from ims.ports.repository import Storage
 from tests.fakes import START
@@ -30,6 +31,14 @@ from tests.fakes import START
 pytestmark = pytest.mark.contract
 
 TYPES = {t.code: t for t in DEFAULT_CATALOGUE}
+
+
+def _site_id(storage: Storage) -> LocationId:
+    """A real site: the shared database checks that sites on records exist."""
+    site = Site(id=LocationId(uuid7()), code=f"S-{uuid7().hex[-6:]}".upper(), name="Store",
+                kind=SiteKind.STORE)  # fmt: skip
+    storage.sites.add(site)
+    return site.id
 
 
 def _asset(storage: Storage, code: str, tag: str, serial: str | None = "S") -> Asset:
@@ -41,7 +50,7 @@ def _asset(storage: Storage, code: str, tag: str, serial: str | None = "S") -> A
         item_type_id=item_type.id,
         asset_tag=tag,
         serial_number=f"{serial}-{tag}" if serial else None,
-        home_site_id=LocationId(uuid7()),
+        home_site_id=_site_id(storage),
     )
     storage.assets.add(asset)
     return asset
@@ -154,9 +163,10 @@ class TestKits:
     def test_kits_membership_and_codes(self, storage: Storage) -> None:
         drone = _asset(storage, "DRONE_AIRFRAME", "DRN-0001")
         battery = _asset(storage, "DRONE_BATTERY", "BAT-0001")
+        storage.kit_templates.add(DEFAULT_TEMPLATES[0])
         kit = Kit(id=KitId(uuid7()), code="drone-01", name="Drone kit 1",
                   template_id=DEFAULT_TEMPLATES[0].id, members=(drone.id, battery.id),
-                  home_site_id=LocationId(uuid7()), notes="Main")  # fmt: skip
+                  home_site_id=_site_id(storage), notes="Main")  # fmt: skip
         storage.kits.add(kit)
         assert kit.code == "KIT-DRONE-01"
         assert storage.kits.get(kit.id) == kit
@@ -174,7 +184,7 @@ class TestReorderLevels:
     def test_one_per_item_type_and_site(self, storage: Storage) -> None:
         banner = TYPES["GCP_BANNER"]
         storage.item_types.add(banner)
-        site = LocationId(uuid7())
+        site = _site_id(storage)
         level_id = reorder_level_id(banner.id, site)
         level = ReorderLevel(id=level_id, item_type_id=banner.id, location_id=site, level=20)
         storage.reorder_levels.add(level)

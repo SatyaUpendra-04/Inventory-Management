@@ -164,7 +164,7 @@ class ReportsViewModel(QObject):
             self._error = ""
             self.changed.emit()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     def _build(
         self, reports: ReportService, actor: Actor, kind: str, year: FinancialYear
@@ -401,7 +401,7 @@ class ReportsViewModel(QObject):
             self._dashboard = board
             self.dashboardChanged.emit()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     def _board(self, b: Dashboard, risks: Sequence[Any]) -> dict[str, Any]:
         peak = max((float(h) for _, h in b.hours_by_month), default=0.0) or 1.0

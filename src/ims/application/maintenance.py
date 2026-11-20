@@ -16,6 +16,7 @@ from ims.application.airworthiness import (
 )
 from ims.application.context import Actor, CommandContext
 from ims.application.ledgers import append_status
+from ims.application.preload import preloaded
 from ims.application.runner import CommandRunner, Outcome, add_once, update_once
 from ims.domain.assets.asset import Asset
 from ims.domain.assets.catalogue import ItemType, Meter
@@ -496,7 +497,11 @@ class MaintenanceService:
         grounded: list[str] = []
 
         def execute() -> Outcome:
-            for asset in self._s.assets.list():
+            view = preloaded(self._s)  # decide in a few reads; write only where needed
+            today = self._clock.today()
+            for asset in view.assets.list():
+                if not grounding_reasons(view, asset.id, today):
+                    continue
                 if ground_if_needed(self._s, self._clock, ctx, actor, asset.id,
                                     f"sweep:{asset.id}"):  # fmt: skip
                     grounded.append(asset.asset_tag)

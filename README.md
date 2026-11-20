@@ -45,5 +45,41 @@ Settings come from environment variables; none are required for development.
 | `IMS_DATA_DIR` | per-user app data folder | Where local data is stored |
 | `IMS_LOG_DIR` | per-user log folder | Where `ims.log` is written |
 | `IMS_LOG_LEVEL` | `INFO` | Logging level |
+| `IMS_DB_HOST`, `IMS_DB_PORT`, `IMS_DB_PROJECT_REF`, `IMS_DB_NAME` | (none), 5432, (none), `postgres` | Where the shared database is (backend `supabase`) |
 
-Secrets are never put in environment variables or files; they are kept in the Windows Credential Manager.
+`ims connect` and `ims use-local` save the backend and database location in a settings
+file (environment variables still win). Passwords are never saved: each administrator
+types theirs at sign-in.
+
+### Using the shared database (Supabase)
+
+The desktop is the administrators' tool; pilots and surveyors use the phone app. Both
+work on one database (docs/adr/0013-desktop-on-supabase.md).
+
+1. In the Supabase SQL Editor, run the new migrations
+   `IMS-app/supabase/migrations/20261120000010_desktop_logins.sql` and
+   `20261120000011_app_passwords.sql`.
+2. Give each administrator a desktop login (their IMS username, a password of 12+
+   characters; tell them the password in person). In the SQL Editor:
+   `select ims.add_desktop_login('priya', 'their-own-long-password');`
+   Run it again to reset a password. `select * from ims.desktop_logins();` lists them;
+   `select ims.remove_desktop_login('priya');` takes one away. Deactivating someone in
+   IMS also locks their desktop login straight away.
+3. Find the connection details: Supabase dashboard > **Connect** > **Session pooler**.
+   Note the host (`aws-0-<region>.pooler.supabase.com`) and the project ref (the part
+   after `postgres.` in the user name).
+4. On each administrator's PC, once:
+   `uv run ims connect --host aws-0-ap-south-1.pooler.supabase.com --project-ref <ref>`
+5. Start the app and sign in with the IMS username and the desktop password.
+6. **Settings > Data > Back up now** saves a full copy in a dated folder under the data
+   folder. To open a copy offline: set `IMS_BACKEND=sqlite` and `IMS_DATA_DIR` to the
+   backup's folder, and sign in with the same password. `uv run ims restore <file>
+   --database-url <owner connection string>` copies a backup into an empty project.
+
+**Adding people.** On the shared database, *People > Add person* and *Reset password* set
+the person's phone sign-in: the account is created (or updated) with the temporary
+password shown, so they can sign in to the phone app at once with their work email, and
+change it under Me. Desktop logins for administrators are still given by the owner
+(step 2).
+
+`uv run ims use-local` goes back to the database file on this PC.

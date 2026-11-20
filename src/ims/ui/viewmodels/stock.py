@@ -185,7 +185,7 @@ class StockViewModel(QObject):
             self._site_choices = result["choices"]
             self.changed.emit()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     @Slot()
     def clearError(self) -> None:  # noqa: N802

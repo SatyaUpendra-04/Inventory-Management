@@ -294,6 +294,7 @@ class SessionViewModel(QObject):
     @Slot()
     def signOut(self) -> None:  # noqa: N802
         self._user = None
+        self._accounts.sign_out()
         self._set(stage=Stage.SIGN_IN, error="")
         self.signedOut.emit()
 

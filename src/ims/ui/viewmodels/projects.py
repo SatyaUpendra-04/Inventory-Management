@@ -353,7 +353,7 @@ class ProjectsViewModel(QObject):
             self._all, self._sites, self._people = result
             self._apply_filter()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     def _row(
         self,

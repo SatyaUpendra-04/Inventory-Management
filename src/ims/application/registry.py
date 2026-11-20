@@ -133,6 +133,8 @@ class RegistryService:
         documents: dict[AssetId, list[AssetDocument]] = {}
         for document in self._s.documents.list():
             documents.setdefault(document.asset_id, []).append(document)
+        events = self._s.status_events.by_asset()  # one read each, not one per asset
+        usage = self._s.usage.by_asset()
         rows: list[AssetSummary] = []
         for asset in self._s.assets.list():
             item_type = types.get(asset.item_type_id)
@@ -142,8 +144,8 @@ class RegistryService:
                 AssetSummary(
                     asset=asset,
                     item_type=item_type,
-                    status=replay(self._s.status_events.for_asset(asset.id)),
-                    meters=totals(self._s.usage.for_asset(asset.id)),
+                    status=replay(events.get(asset.id, [])),
+                    meters=totals(usage.get(asset.id, [])),
                     home_site=sites.get(asset.home_site_id) if asset.home_site_id else None,
                     kit_code=kit_of.get(asset.id),
                     problems=compliance_problems(item_type, documents.get(asset.id, []), today),

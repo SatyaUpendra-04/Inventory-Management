@@ -23,6 +23,7 @@ from ims.domain.common.ids import (
 )
 from ims.domain.identity.roles import Role
 from ims.domain.identity.user import PilotLicence
+from ims.domain.sites.site import Site, SiteKind
 from ims.domain.stock.ledger import MovementKind, StockMovement
 from ims.domain.usage.ledger import UsageEntry, UsageSource
 from ims.ports.repository import CommandRecord, Storage
@@ -54,6 +55,14 @@ def _drone(storage: Storage, tag: str = "DRN-0001", serial: str = "SN-1") -> Ass
 
 
 # ---------------------------------------------------------------------- users
+
+
+def _site_id(storage: Storage) -> LocationId:
+    """A real site: the shared database checks that sites on records exist."""
+    site = Site(id=LocationId(uuid7()), code=f"S-{uuid7().hex[-6:]}".upper(), name="Store",
+                kind=SiteKind.STORE)  # fmt: skip
+    storage.sites.add(site)
+    return site.id
 
 
 class TestUsers:
@@ -248,7 +257,7 @@ class TestLedgers:
 
     def test_stock_movements_per_item_type(self, storage: Storage) -> None:
         storage.item_types.add(BANNER)
-        location = LocationId(uuid7())
+        location = _site_id(storage)
         moves = [
             StockMovement(
                 id=EntryId(uuid7()),

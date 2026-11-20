@@ -184,7 +184,7 @@ class PeopleViewModel(QObject):
             self._all = rows
             self._apply_filter()
 
-        self._tasks.submit(work, done, lambda exc: self._set_error(exc))
+        self._tasks.submit(work, done, lambda exc: self._set_error(exc), background=True)
 
     def _set_error(self, exc: BaseException) -> None:
         self._error = describe_error(exc)

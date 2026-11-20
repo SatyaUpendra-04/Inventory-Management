@@ -198,7 +198,7 @@ class DeploymentsViewModel(QObject):
             self._all = rows
             self._apply_filter()
 
-        self._tasks.submit(work, done, self._fail)
+        self._tasks.submit(work, done, self._fail, background=True)
 
     @Slot(str)
     def setFilter(self, value: str) -> None:  # noqa: N802

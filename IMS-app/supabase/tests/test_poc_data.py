@@ -123,13 +123,23 @@ def test_the_demo_shows_what_it_should(db: Db) -> None:
     assert passport("BAT-0005")["headline"]["text"].startswith("Grounded: ")
     assert passport("DRN-0003")["headline"] == {"tone": "danger",
                                                 "text": "Cannot go out: Third-party insurance missing"}  # fmt: skip
-    assert passport("DRN-0002")["headline"] == {"tone": "success", "text": "Ready to fly · in MAIN-STORE"}
+    assert passport("DRN-0002")["headline"] == {
+        "tone": "success",
+        "text": "Ready to fly · in MAIN-STORE",
+    }
     assert passport("LAP-0001")["headline"]["text"] == "Ready to go · in MAIN-STORE"
     out_now = passport("DRN-0001")
     assert out_now["headline"] == {"tone": "info", "text": "Out on PRJ-KJR-2611"}
-    assert out_now["deployment"]["id"] == done["deploymentId"] and out_now["kit"]["code"] == "KIT-DRN-01"
+    assert (
+        out_now["deployment"]["id"] == done["deploymentId"]
+        and out_now["kit"]["code"] == "KIT-DRN-01"
+    )
     check = out_now["nextCheck"]
-    assert (Decimal(str(check["used"])), Decimal(str(check["every"])), check["unit"]) == (Decimal("46.5"), Decimal(50), "h")
+    assert (Decimal(str(check["used"])), Decimal(str(check["every"])), check["unit"]) == (
+        Decimal("46.5"),
+        Decimal(50),
+        "h",
+    )
     assert out_now["tile"] == "drone" and out_now["isDrone"] and out_now["canReturn"]
 
 
@@ -160,12 +170,21 @@ def test_history_people_and_alerts(db: Db) -> None:
     # the item's whole story, shaped for charts
     story = db.call(ravi, "asset_history", p_asset_id=drone["id"])
     totals = story["totals"]
-    assert (Decimal(str(totals["hours"])), totals["flights"], totals["projects"]) == (Decimal("46.5"), 9, 2)
-    assert len(story["usage"]) == 12 and Decimal(str(sum(Decimal(str(m["hours"])) for m in story["usage"]))) == Decimal("5.25")
+    assert (Decimal(str(totals["hours"])), totals["flights"], totals["projects"]) == (
+        Decimal("46.5"),
+        9,
+        2,
+    )
+    assert len(story["usage"]) == 12 and Decimal(
+        str(sum(Decimal(str(m["hours"])) for m in story["usage"]))
+    ) == Decimal("5.25")
     assert [p["code"] for p in story["projects"]] == ["PRJ-JSP-2610", "PRJ-KJR-2609"]
     assert story["work"][0]["label"] == "F-05" and story["work"][0]["person"] == "Sunil Patra"
     assert story["people"][0]["name"] == "Sunil Patra"  # 2.75 h against Ravi's 2.5 h
-    assert story["defects"][0]["state"] == "rectified" and story["workOrders"][0]["number"] == "WO-0001"
+    assert (
+        story["defects"][0]["state"] == "rectified"
+        and story["workOrders"][0]["number"] == "WO-0001"
+    )
     assert story["completions"][0]["task"] == "Annual service"
     assert [f["version"] for f in story["firmware"]] == ["v10.00.0200", "v09.01.0300"]
     titles = [e["title"] for e in story["timeline"]]
@@ -175,7 +194,9 @@ def test_history_people_and_alerts(db: Db) -> None:
     checks = db.call(ravi, "asset_history", p_asset_id=battery["id"])["batteryChecks"]
     assert [c["health"] for c in checks] == [99, 97, 95, 93]
     motor = db.call(ravi, "asset_detail", p_code="MOT-0001")
-    assert db.call(ravi, "asset_history", p_asset_id=motor["id"])["work"][0]["part"] == "Fitted part"
+    assert (
+        db.call(ravi, "asset_history", p_asset_id=motor["id"])["work"][0]["part"] == "Fitted part"
+    )
 
     # people and alerts are for administrators; anyone may see their own work
     with refused("IMS03", "administrators"):
@@ -185,13 +206,17 @@ def test_history_people_and_alerts(db: Db) -> None:
     with refused("IMS03", "own work"):
         db.call(ravi, "person_detail", p_user_id=db.call(admin, "me")["id"])
     me = db.call(ravi, "person_detail", p_user_id=db.call(ravi, "me")["id"])
-    assert me["totals"]["flights"] == 4 and Decimal(str(me["totals"]["flightHours"])) == Decimal("2.5")
+    assert me["totals"]["flights"] == 4 and Decimal(str(me["totals"]["flightHours"])) == Decimal(
+        "2.5"
+    )
     assert me["recent"][0]["label"] == "F-04" and me["drones"][0]["tag"] == "DRN-0001"
     assert {p["code"] for p in me["projects"]} == {"PRJ-KJR-2611", "PRJ-KJR-2609"}
 
     people = db.call(admin, "people_overview")
     by_name = {p["name"]: p for p in people["people"]}
-    assert by_name["Sunil Patra"]["licence"] == "expiring" and by_name["Ravi Kumar"]["projects"] == ["PRJ-KJR-2611"]
+    assert by_name["Sunil Patra"]["licence"] == "expiring" and by_name["Ravi Kumar"][
+        "projects"
+    ] == ["PRJ-KJR-2611"]
     assert people["counts"]["licenceIssues"] == 1
     team = {p["code"]: {x["name"] for x in p["people"]} for p in people["projects"]}
     assert team["PRJ-KJR-2611"] == {"Ravi Kumar", "Anita Das"}
@@ -199,9 +224,15 @@ def test_history_people_and_alerts(db: Db) -> None:
     alerts = db.call(admin, "alerts")
     kinds = {(a["kind"], a.get("tag")) for a in alerts["items"]}
     assert ("defect", "DCH-0001") in kinds and ("battery", "BAT-0005") in kinds
-    assert ("grounded", "BAT-0005") in kinds and ("papers", "DRN-0003") in kinds and ("licence", None) in kinds
+    assert (
+        ("grounded", "BAT-0005") in kinds
+        and ("papers", "DRN-0003") in kinds
+        and ("licence", None) in kinds
+    )
     assert alerts["items"][0]["tone"] == "danger" and alerts["counts"]["danger"] >= 3
 
     fleet = db.call(admin, "fleet_summary")
     assert fleet["grounded"] == 1 and len(fleet["days"]) == 14
-    assert fleet["total"] == fleet["ready"] + fleet["out"] + fleet["grounded"] + fleet["maintenance"]
+    assert (
+        fleet["total"] == fleet["ready"] + fleet["out"] + fleet["grounded"] + fleet["maintenance"]
+    )

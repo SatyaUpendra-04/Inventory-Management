@@ -6,7 +6,7 @@ GateFrame {
     id: page
 
     title: qsTr("Sign in")
-    subtitle: qsTr("Inventory Management")
+    subtitle: Data.shared ? qsTr("Inventory Management · shared database") : qsTr("Inventory Management · this PC")
 
     function submit() { Session.signIn(username.text, password.text) }
 
@@ -40,7 +40,9 @@ GateFrame {
     }
     Txt {
         width: parent.width
-        text: qsTr("Forgot your password? Ask an administrator to reset it.")
+        text: Data.shared
+              ? qsTr("Use your desktop login. Forgot it? The project owner can reset it.")
+              : qsTr("Forgot your password? Ask an administrator to reset it.")
         variant: "caption"
         muted: true
         horizontalAlignment: Text.AlignHCenter
