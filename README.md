@@ -2,11 +2,22 @@
 
 Desktop application for managing drone and survey (GNSS/DGPS) equipment, batteries, GCP banner stock, pilots, surveyors, projects, reservations and maintenance.
 
-- **Client:** Python 3.13 + PySide6 (desktop, Windows first)
-- **Data:** local SQLite adapter during development → final sprint: SharePoint Lists with Microsoft sign-in (Plan A), or Supabase Pro with app-specific accounts (Plan B)
+- **Desktop** (administrators): Python 3.13 + PySide6, Windows
+- **Phone** (pilots and surveyors): IMS Field, Expo / React Native, Android 10+ (`IMS-app/`)
+- **Data:** one shared Supabase (PostgreSQL) database; the desktop can also run on a local file
 - **Roles:** Admin, Pilot (DGCA licence required), Surveyor
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design, [docs/SPRINT_PLAN.md](docs/SPRINT_PLAN.md) for the roadmap and [docs/adr/](docs/adr/) for architecture decisions.
+**Start here:** [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) — setting up, how it fits together,
+moving data between databases, releasing, maintenance and troubleshooting.
+
+| Document | For |
+|---|---|
+| [docs/USER_GUIDE_ADMIN.md](docs/USER_GUIDE_ADMIN.md) | administrators using the desktop |
+| [docs/USER_GUIDE_CREW.md](docs/USER_GUIDE_CREW.md) | pilots and surveyors using the phone |
+| [docs/UAT_PLAN.md](docs/UAT_PLAN.md) | the trial with real users before go-live |
+| [docs/GO_LIVE.md](docs/GO_LIVE.md) | the go-live day checklist |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/adr/](docs/adr/) | design and decisions |
+| [docs/SPRINT_PLAN.md](docs/SPRINT_PLAN.md) | the roadmap |
 
 ## Development setup
 
