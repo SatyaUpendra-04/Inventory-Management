@@ -195,61 +195,120 @@ Sheet {
         Divider {}
 
         // ------------------------------------------------------------ flights
+        // A timeline per day: numbered flights in the order flown, the day's total, and
+        // "Next flight" to log another with the same drone, pilot, batteries and cards.
         Item {
             width: parent.width
             height: flightHeading.height
             Heading { id: flightHeading; text: qsTr("Flights") }
-            AppButton {
-                visible: Projects.canLog && (sheet.d.loggable || []).length > 0
+            Row {
                 anchors.right: parent.right
-                compact: true
-                iconName: "plus"
-                text: qsTr("Log flight")
-                onClicked: sortieSheet.start(sheet.d.loggable)
+                spacing: Theme.space.xs
+                AppButton {
+                    visible: Projects.canLog && !!sheet.d.nextFlight
+                    compact: true
+                    iconName: "refresh"
+                    text: qsTr("Next flight (same setup)")
+                    onClicked: sortieSheet.startNext(sheet.d.loggable, sheet.d.nextFlight)
+                }
+                AppButton {
+                    visible: Projects.canLog && (sheet.d.loggable || []).length > 0
+                    compact: true
+                    variant: sheet.d.nextFlight ? "ghost" : "secondary"
+                    iconName: "plus"
+                    text: qsTr("Log flight")
+                    onClicked: sortieSheet.start(sheet.d.loggable)
+                }
             }
         }
         Txt {
-            visible: (sheet.d.sorties || []).length === 0
+            visible: (sheet.d.flightDays || []).length === 0
             text: (sheet.d.loggable || []).length ? qsTr("No flights logged yet.") : qsTr("Flights can be logged once equipment has gone out.")
             muted: true
         }
         Repeater {
-            model: sheet.d.sorties || []
+            model: sheet.d.flightDays || []
             delegate: Column {
+                id: flightDay
                 required property var modelData
                 width: parent.width
-                spacing: 4
-                Item {
-                    width: parent.width
-                    height: 34
-                    opacity: modelData.void ? 0.55 : 1
-                    Row {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.space.md
-                        Txt { width: 96; text: modelData.when; variant: "caption"; muted: true }
-                        Txt { width: 84; text: modelData.drone; variant: "bodyStrong"; font.strikeout: modelData.void }
-                        Txt { width: 130; text: modelData.pilot; elide: Text.ElideRight }
-                        Txt { width: 90; text: modelData.time; font.features: { "tnum": 1 } }
-                        Txt { width: 200; text: [modelData.batteries, modelData.media].filter(function (s) { return s }).join("  ·  ") || "—"; muted: true; variant: "caption"; elide: Text.ElideRight }
-                        Txt { visible: modelData.void; text: qsTr("Cancelled: %1").arg(modelData.voidReason); color: Theme.colors.dangerText; variant: "caption" }
-                    }
-                    AppButton {
-                        visible: Projects.canCorrect && !modelData.void && sheet.voiding !== "sortie:" + modelData.sortieId
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        compact: true
-                        variant: "ghost"
-                        text: qsTr("Cancel log…")
-                        onClicked: { sheet.voiding = "sortie:" + modelData.sortieId; voidReason.text = "" }
-                    }
-                }
+                spacing: 2
                 Row {
-                    visible: sheet.voiding === "sortie:" + modelData.sortieId
-                    spacing: Theme.space.xs
-                    AppTextField { id: voidReason; width: 320; placeholder: qsTr("Why is this log wrong?") }
-                    AppButton { compact: true; text: qsTr("Keep"); onClicked: sheet.voiding = "" }
-                    AppButton { compact: true; variant: "danger"; text: qsTr("Cancel log")
-                                onClicked: { Projects.voidSortie(modelData.sortieId, modelData.version, voidReason.text); sheet.voiding = "" } }
+                    spacing: Theme.space.sm
+                    Txt { text: flightDay.modelData.when; variant: "bodyStrong" }
+                    Txt { text: flightDay.modelData.summary; muted: true; anchors.verticalCenter: parent.verticalCenter }
+                }
+                Repeater {
+                    model: flightDay.modelData.flights
+                    delegate: Column {
+                        id: flight
+                        required property var modelData
+                        required property int index
+                        width: flightDay.width
+                        Item {
+                            width: parent.width
+                            height: 52
+                            opacity: flight.modelData.void ? 0.55 : 1
+                            // the timeline: a line through the day with a numbered stop per flight
+                            Rectangle {
+                                x: 21; width: 2
+                                y: flight.index === 0 ? parent.height / 2 : 0
+                                height: (flight.index === flightDay.modelData.flights.length - 1 ? parent.height / 2 : parent.height) - y
+                                color: Theme.colors.divider
+                                visible: flightDay.modelData.flights.length > 1
+                            }
+                            Rectangle {
+                                x: 2; anchors.verticalCenter: parent.verticalCenter
+                                width: 40; height: 26; radius: 13
+                                color: flight.modelData.void ? Theme.colors.element : Theme.colors.accentSubtle
+                                border.width: 1
+                                border.color: flight.modelData.void ? Theme.colors.divider : Theme.colors.accentBorder
+                                Txt { anchors.centerIn: parent; text: flight.modelData.flightNo; variant: "caption"
+                                      color: Theme.colors.accentText; font.weight: Theme.type.semibold; font.strikeout: flight.modelData.void }
+                            }
+                            Column {
+                                x: 56
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - x - cancelLog.width - Theme.space.sm
+                                spacing: 1
+                                Row {
+                                    spacing: Theme.space.sm
+                                    Txt { text: flight.modelData.mission || flight.modelData.drone; variant: "bodyStrong"; font.strikeout: flight.modelData.void }
+                                    Txt { text: flight.modelData.clock ? flight.modelData.clock + "  ·  " + flight.modelData.time : flight.modelData.time
+                                          font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter }
+                                }
+                                Txt {
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    variant: "caption"
+                                    muted: !flight.modelData.void
+                                    color: flight.modelData.void ? Theme.colors.dangerText : Theme.colors.textMuted
+                                    text: flight.modelData.void ? qsTr("Cancelled: %1").arg(flight.modelData.voidReason)
+                                          : [flight.modelData.mission ? flight.modelData.drone : "", flight.modelData.pilot,
+                                             flight.modelData.batteries, flight.modelData.media].filter(function (x) { return x }).join("  ·  ")
+                                }
+                            }
+                            AppButton {
+                                id: cancelLog
+                                visible: Projects.canCorrect && !flight.modelData.void && sheet.voiding !== "sortie:" + flight.modelData.sortieId
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                compact: true
+                                variant: "ghost"
+                                text: qsTr("Cancel log…")
+                                onClicked: { sheet.voiding = "sortie:" + flight.modelData.sortieId; voidReason.text = "" }
+                            }
+                        }
+                        Row {
+                            visible: sheet.voiding === "sortie:" + flight.modelData.sortieId
+                            x: 56
+                            spacing: Theme.space.xs
+                            AppTextField { id: voidReason; width: 320; placeholder: qsTr("Why is this log wrong?") }
+                            AppButton { compact: true; text: qsTr("Keep"); onClicked: sheet.voiding = "" }
+                            AppButton { compact: true; variant: "danger"; text: qsTr("Cancel log")
+                                        onClicked: { Projects.voidSortie(flight.modelData.sortieId, flight.modelData.version, voidReason.text); sheet.voiding = "" } }
+                        }
+                    }
                 }
             }
         }

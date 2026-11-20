@@ -1,7 +1,8 @@
 import QtQuick
 import "../components"
 
-// Create a kit, or manage one: members, what is missing, break it up.
+// Create a kit, or manage it as a packing checklist: what its template asks for, what is
+// packed, what is missing (with only matching items to add), extras; or break it up.
 Sheet {
     id: sheet
 
@@ -9,7 +10,7 @@ Sheet {
     property bool confirmingBreakUp: false
     readonly property var d: Kits.detail
 
-    width: Math.min(640, parent ? parent.width - 64 : 640)
+    width: Math.min(720, parent ? parent.width - 64 : 720)
     title: isNew ? qsTr("New kit") : (d.code ? d.code + "  ·  " + d.name : qsTr("Loading…"))
     subtitle: isNew ? qsTr("Give it a code and choose a template to check it against.")
                     : (d.templateName ? qsTr("Template: %1").arg(d.templateName) : qsTr("No template"))
@@ -69,61 +70,163 @@ Sheet {
         }
 
         // ------------------------------------------------------------ existing kit
+        // A packing checklist: each kind the template asks for, how many are packed,
+        // and a slot to fill offering only matching items that are free.
         Column {
             visible: !sheet.isNew && sheet.d.kitId !== undefined
             width: parent.width
-            spacing: Theme.space.sm
+            spacing: Theme.space.md
 
-            StatusPill { kind: sheet.d.statusKind || "neutral"; text: sheet.d.statusLabel || "" }
-            Txt {
-                visible: (sheet.d.missing || []).length > 0
+            Column {
                 width: parent.width
-                text: qsTr("Missing: %1").arg((sheet.d.missing || []).join(", "))
-                color: Theme.colors.warningText
-                wrapMode: Text.WordWrap
-            }
-            Repeater {
-                model: sheet.d.members || []
-                delegate: Rectangle {
-                    required property var modelData
+                spacing: 6
+                Row {
                     width: parent.width
-                    height: 38
-                    radius: Theme.radius.sm
-                    color: Theme.colors.element
-                    Row {
-                        x: Theme.space.sm
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.space.md
-                        Txt { width: 110; text: modelData.tag; variant: "bodyStrong" }
-                        Txt { text: modelData.itemType }
+                    Txt {
+                        width: parent.width - pill.width
+                        text: sheet.d.wanted ? qsTr("Packed %1 of %2").arg(sheet.d.packed).arg(sheet.d.wanted)
+                                             : qsTr("Nothing in this kit yet")
+                        variant: "headline"
                     }
-                    AppButton {
-                        visible: Kits.canManage
-                        anchors.right: parent.right
-                        anchors.rightMargin: 4
-                        anchors.verticalCenter: parent.verticalCenter
-                        compact: true
-                        variant: "ghost"
-                        text: qsTr("Remove")
-                        onClicked: Kits.removeMember(sheet.d.kitId, sheet.d.version, modelData.assetId)
+                    StatusPill {
+                        id: pill
+                        kind: (sheet.d.problems || 0) > 0 ? "danger" : (sheet.d.statusKind || "neutral")
+                        text: (sheet.d.problems || 0) === 1 ? qsTr("1 problem")
+                              : (sheet.d.problems || 0) > 1 ? qsTr("%1 problems").arg(sheet.d.problems)
+                              : (sheet.d.statusLabel || "")
+                    }
+                }
+                Rectangle {
+                    width: parent.width
+                    height: 8
+                    radius: 4
+                    color: Theme.colors.element
+                    Rectangle {
+                        height: parent.height
+                        radius: 4
+                        width: sheet.d.wanted ? parent.width * Math.min(1, sheet.d.packed / sheet.d.wanted) : 0
+                        color: sheet.d.packed >= sheet.d.wanted ? Theme.colors.successSolid : Theme.colors.warningSolid
+                        Behavior on width { NumberAnimation { duration: Theme.motion.standard; easing.type: Easing.OutCubic } }
                     }
                 }
             }
-            Txt { visible: (sheet.d.members || []).length === 0; text: qsTr("No equipment in this kit yet."); muted: true }
+
+            Repeater {
+                model: sheet.d.lines || []
+                delegate: Rectangle {
+                    id: line
+                    required property var modelData
+                    readonly property bool full: modelData.extra || modelData.missing === 0
+                    width: parent.width
+                    height: lineBody.implicitHeight + Theme.space.md * 2
+                    radius: Theme.radius.md
+                    color: Theme.colors.surfaceRaised
+                    border.width: 1
+                    border.color: line.full ? Theme.colors.divider : Theme.colors.warningBorder
+
+                    Column {
+                        id: lineBody
+                        x: Theme.space.md
+                        y: Theme.space.md
+                        width: parent.width - Theme.space.md * 2
+                        spacing: Theme.space.xs
+
+                        Row {
+                            width: parent.width
+                            spacing: Theme.space.sm
+                            Icon { name: line.modelData.icon; size: 20; color: Theme.colors.accentText; anchors.verticalCenter: parent.verticalCenter }
+                            Txt {
+                                width: parent.width - 20 - count.width - parent.spacing * 2
+                                text: line.modelData.title
+                                variant: "bodyStrong"
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Rectangle {
+                                id: count
+                                width: countText.implicitWidth + 16
+                                height: 22
+                                radius: 11
+                                color: line.modelData.extra ? Theme.colors.element
+                                       : line.full ? Theme.colors.successBg : Theme.colors.warningBg
+                                Txt {
+                                    id: countText
+                                    anchors.centerIn: parent
+                                    variant: "caption"
+                                    color: line.modelData.extra ? Theme.colors.textMuted
+                                           : line.full ? Theme.colors.successText : Theme.colors.warningText
+                                    text: line.modelData.extra ? qsTr("Extra")
+                                          : line.modelData.spare > 0
+                                            ? qsTr("%1 of %2 · %3 spare").arg(line.modelData.count)
+                                                  .arg(line.modelData.needed).arg(line.modelData.spare)
+                                          : qsTr("%1 of %2").arg(line.modelData.count).arg(line.modelData.needed)
+                                }
+                            }
+                        }
+                        Repeater {
+                            model: line.modelData.items
+                            delegate: ItemRow {
+                                required property var modelData
+                                width: lineBody.width
+                                item: modelData
+                                actionText: Kits.canManage ? qsTr("Remove") : ""
+                                onAction: Kits.removeMember(sheet.d.kitId, sheet.d.version, modelData.assetId)
+                            }
+                        }
+                        // the empty slot (or, once full, room for spares): only free items of this kind
+                        Rectangle {
+                            visible: line.modelData.missing > 0
+                                     || (Kits.canManage && line.modelData.candidates.length > 0)
+                            width: parent.width
+                            height: 44
+                            radius: Theme.radius.sm
+                            color: "transparent"
+                            border.width: 1
+                            border.color: line.modelData.missing > 0 ? Theme.colors.controlBorder : Theme.colors.divider
+                            Row {
+                                x: Theme.space.sm
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: Theme.space.sm
+                                Icon { name: "plus"; size: 18; color: Theme.colors.textMuted; anchors.verticalCenter: parent.verticalCenter }
+                                Txt {
+                                    visible: !Kits.canManage || line.modelData.candidates.length === 0
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    muted: true
+                                    text: line.modelData.candidates.length === 0
+                                          ? qsTr("%1 more needed · none free in store").arg(line.modelData.missing)
+                                          : qsTr("%1 more needed").arg(line.modelData.missing)
+                                }
+                                AppSelect {
+                                    id: slotPick
+                                    visible: Kits.canManage && line.modelData.candidates.length > 0
+                                    width: Math.min(340, lineBody.width - 160)
+                                    model: line.modelData.candidates
+                                    textRole: "label"
+                                    valueRole: "value"
+                                }
+                                AppButton {
+                                    visible: slotPick.visible
+                                    compact: true
+                                    text: line.modelData.missing > 0 ? qsTr("Add") : qsTr("Add a spare")
+                                    onClicked: Kits.addMember(sheet.d.kitId, sheet.d.version, slotPick.currentValue)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             Row {
-                visible: Kits.canManage
+                visible: Kits.canManage && (sheet.d.extraCandidates || []).length > 0
                 spacing: Theme.space.xs
                 AppSelect {
                     id: candidate
                     width: 360
-                    model: sheet.d.candidates || []
+                    model: sheet.d.extraCandidates || []
                     textRole: "label"
                     valueRole: "value"
-                    displayText: count === 0 ? qsTr("No free equipment to add") : currentText
                 }
                 AppButton {
-                    text: qsTr("Add to kit")
-                    enabled: candidate.count > 0
+                    text: qsTr("Add something else")
                     onClicked: Kits.addMember(sheet.d.kitId, sheet.d.version, candidate.currentValue)
                 }
             }

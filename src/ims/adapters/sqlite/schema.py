@@ -325,6 +325,10 @@ sorties = Table(
     Column("recorded_by", String(ID), nullable=False),
     Column("usage_entries", Text, nullable=False),
     Column("images", Integer, nullable=False, server_default="0"),
+    Column("flight_no", Integer, nullable=False, server_default="0"),
+    Column("mission", Text, nullable=False, server_default=""),
+    Column("took_off_at", String(8)),
+    Column("landed_at", String(8)),
     Column("voided_at", String(32)),
     Column("void_reason", Text, nullable=False),
 )

@@ -12,7 +12,8 @@ from conftest import Db, refused
 API = {
     "me", "my_projects", "project_detail", "checkout_options", "checkout_readiness",
     "deployment_detail", "asset_detail", "check_out", "return_deployment", "log_flight",
-    "log_survey", "report_defect", "record_battery_check",
+    "log_survey", "report_defect", "record_battery_check", "asset_history", "people_overview",
+    "person_detail", "alerts", "fleet_summary",
 }  # fmt: skip
 
 

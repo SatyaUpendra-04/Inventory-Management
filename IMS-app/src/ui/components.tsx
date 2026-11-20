@@ -14,7 +14,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Tone } from '../lib/format';
-import { radius, space, TOUCH, type, usePalette } from './theme';
+import { PressScale } from './motion';
+import { elevation, radius, space, TOUCH, type, usePalette } from './theme';
 
 export function Screen({ children, refreshing, onRefresh, scroll = true }: {
   children: ReactNode;
@@ -51,12 +52,15 @@ export function Title({ children, sub }: { children: ReactNode; sub?: string | n
   );
 }
 
-export function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+export function Section({ title, children, action, sub }: { title: string; children: ReactNode; action?: ReactNode; sub?: string }) {
   const p = usePalette();
   return (
-    <View style={{ marginTop: space.lg }}>
+    <View style={{ marginTop: space.xl }}>
       <View style={styles.sectionHead}>
-        <Text accessibilityRole="header" style={[styles.headline, { color: p.text }]}>{title}</Text>
+        <View style={{ flex: 1 }}>
+          <Text accessibilityRole="header" style={[styles.headline, { color: p.text }]}>{title}</Text>
+          {sub ? <Text style={[styles.caption, { color: p.muted }]}>{sub}</Text> : null}
+        </View>
         {action}
       </View>
       {children}
@@ -64,19 +68,15 @@ export function Section({ title, children, action }: { title: string; children: 
   );
 }
 
-export function Card({ children, onPress, label }: { children: ReactNode; onPress?: () => void; label?: string }) {
+export function Card({ children, onPress, label, accent }: { children: ReactNode; onPress?: () => void; label?: string; accent?: string }) {
   const p = usePalette();
-  const style = [styles.card, { backgroundColor: p.surface, borderColor: p.border }];
+  const style = [styles.card, { backgroundColor: p.surface, borderColor: p.hairline }, elevation(p),
+                 accent ? { borderLeftWidth: 4, borderLeftColor: accent } : null];
   if (!onPress) return <View style={style}>{children}</View>;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [...style, pressed && { opacity: 0.7 }]}
-    >
+    <PressScale accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={style}>
       {children}
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -122,18 +122,20 @@ export function Button({ title, onPress, variant = 'primary', disabled, busy }: 
   const bg = variant === 'primary' ? p.accent : variant === 'danger' ? p.tones.danger.text : p.surface;
   const fg = variant === 'secondary' ? p.text : p.onAccent;
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
+      accessibilityLabel={title}
       accessibilityState={{ disabled: !!off, busy: !!busy }}
       disabled={off}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         styles.button,
-        { backgroundColor: bg, borderColor: variant === 'secondary' ? p.border : bg, opacity: off ? 0.5 : pressed ? 0.8 : 1 },
+        { backgroundColor: bg, borderColor: variant === 'secondary' ? p.border : bg, opacity: off ? 0.5 : 1 },
+        variant === 'primary' && !off ? elevation(p) : null,
       ]}
     >
       {busy ? <ActivityIndicator color={fg} /> : <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>}
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -259,16 +261,16 @@ export function Empty({ title, message }: { title: string; message: string }) {
 
 const styles = StyleSheet.create({
   screen: { padding: space.lg, paddingBottom: space.xxl },
-  title: { fontSize: type.title, fontWeight: '700' },
-  headline: { fontSize: type.headline, fontWeight: '600' },
+  title: { fontSize: type.title, fontWeight: '800', letterSpacing: -0.3 },
+  headline: { fontSize: type.headline, fontWeight: '700', letterSpacing: -0.2 },
   body: { fontSize: type.body, lineHeight: 22 },
   caption: { fontSize: type.caption, lineHeight: 18 },
   label: { fontSize: type.caption, fontWeight: '600', marginBottom: space.xs },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.sm },
-  card: { borderWidth: 1, borderRadius: radius.md, padding: space.lg, marginBottom: space.sm, gap: space.xs },
+  card: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md, gap: space.xs },
   pill: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
-  button: { minHeight: TOUCH, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, marginTop: space.sm },
-  buttonText: { fontSize: type.body, fontWeight: '600' },
+  button: { minHeight: TOUCH + 4, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, marginTop: space.sm },
+  buttonText: { fontSize: type.body, fontWeight: '700', letterSpacing: 0.2 },
   input: { minHeight: TOUCH, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.md, fontSize: type.body },
   notice: { borderWidth: 1, borderRadius: radius.md, padding: space.md, gap: space.xs, marginVertical: space.sm },
   checkRow: { minHeight: TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderRadius: radius.md, padding: space.md, marginBottom: space.sm },

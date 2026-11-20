@@ -164,6 +164,38 @@ class TestFlights:
         assert w.db.one("select count(*) from ims.sorties") == 0
         assert w.db.one("select count(*) from ims.usage_entries where source = 'sortie'") == 0
 
+    def test_flights_are_numbered_and_timed_from_the_clock(self, world: World) -> None:
+        w = world
+        d = out(w, "DRN-0001", "BAT-0001", "SDC-0001")
+        base = {"p_deployment_id": d["id"], "p_drone_id": w.id("DRN-0001"),
+                "p_pilot_id": w.people["pilot"].id, "p_flown_on": DAY}  # fmt: skip
+
+        def fly(**overrides: Any) -> Any:
+            return w.call("pilot", "log_flight", p_command_id=uuid.uuid4(), **{**base, **overrides})
+
+        first = fly(p_hours=Decimal("0.5"))
+        timed = fly(p_hours=None, p_mission="  North pit, block A ", p_took_off_at="10:05",
+                    p_landed_at="10:38", p_battery_ids=[w.id("BAT-0001")])  # fmt: skip
+        assert (first["flightNo"], timed["flightNo"]) == (1, 2)
+        assert Decimal(str(timed["hours"])) == Decimal("0.55")
+        # a cancelled log keeps its number (cancelling is a desktop job: done directly here)
+        w.db.sql("update ims.sorties set voided_at = now(), void_reason = 'x' where id = %s",
+                 timed["sortieId"])  # fmt: skip
+        assert fly(p_hours=Decimal("0.25"))["flightNo"] == 3
+        with refused("IMS01", "Enter both the take-off and the landing time."):
+            fly(p_hours=None, p_took_off_at="10:05")
+        with refused("IMS01", "landing time must be after the take-off"):
+            fly(p_hours=None, p_took_off_at="11:00", p_landed_at="10:00")
+        with refused("IMS01", "Mission is too long"):
+            fly(p_mission="x" * 81)
+        flights = w.call("pilot", "project_detail", p_project_id=w.project)["flights"]
+        assert [f["flightNo"] for f in flights] == [3, 2, 1]
+        second = flights[1]
+        assert (second["mission"], second["tookOffAt"], second["landedAt"]) == (
+            "North pit, block A", "10:05", "10:38")  # fmt: skip
+        assert second["batteries"] == ["BAT-0001"] and second["batteryIds"] == [str(w.id("BAT-0001"))]
+        assert second["deploymentId"] == d["id"] and second["void"]
+
     def test_a_flight_past_a_limit_grounds_the_drone(self, world: World) -> None:
         w = world
         d = out(w, "DRN-0001")

@@ -3,8 +3,10 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { api, toApiError } from '../../../lib/api';
+import { nextFlight } from '../../../lib/flights';
 import { dateText, hoursText, plural, PROJECT_STATUS } from '../../../lib/format';
 import { Body, Button, Card, Empty, Loading, Notice, Pill, Screen, Section, Title } from '../../../ui/components';
+import { FlightTimeline } from '../../../ui/FlightTimeline';
 import { space } from '../../../ui/theme';
 
 export default function ProjectScreen() {
@@ -18,6 +20,7 @@ export default function ProjectScreen() {
   const [tone, label] = PROJECT_STATUS[p.status];
   const out = p.deployments.filter((d) => d.state === 'out');
   const back = p.deployments.filter((d) => d.state === 'returned');
+  const next = nextFlight(p.flights, [...out, ...back].map((d) => d.id));
   return (
     <Screen refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
       <Stack.Screen options={{ title: p.code }} />
@@ -65,16 +68,14 @@ export default function ProjectScreen() {
 
       <Section title="Flights">
         {p.flights.length === 0 ? <Empty title="No flights yet" message="Log each flight after it lands." /> : null}
-        {p.flights.map((f) => (
-          <Card key={f.id}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Body strong>{`${dateText(f.flownOn)} · ${f.drone}`}</Body>
-              {f.void ? <Pill tone="neutral">Cancelled</Pill> : null}
-            </View>
-            <Body small>{`${hoursText(f.hours)} · ${plural(f.landings, 'landing')}${f.images ? ` · ${f.images} images` : ''} · ${f.pilot}`}</Body>
-            {f.void ? <Body muted small>{f.voidReason}</Body> : null}
-          </Card>
-        ))}
+        {next && p.canLog ? (
+          <Button title={`Next flight (same setup as ${next.after})`} variant="secondary"
+                  onPress={() => router.push({ pathname: '/deployment/[id]/flight', params: {
+                    id: next.deploymentId, drone: next.droneId, pilot: next.pilotId, batteries: next.batteryIds.join(','),
+                    media: next.mediaIds.join(','), base: next.ppkBaseId ?? '', mission: next.mission, after: next.after,
+                  } })} />
+        ) : null}
+        <FlightTimeline flights={p.flights} />
       </Section>
 
       <Section title="Survey sessions">

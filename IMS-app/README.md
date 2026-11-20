@@ -66,7 +66,15 @@ Expo's build tools and Jest on the developer's machine, and it is not part of th
 1. **Create a Supabase project** in the Mumbai region, with a strong database password.
 2. **Run the migrations** in `supabase/migrations`, in order. Either use
    `supabase link --project-ref <ref>` then `supabase db push` (Supabase CLI), or paste
-   each file into the SQL editor in name order.
+   each file into the SQL editor in name order. When an update adds a new migration (for
+   example `20261120000006_cart_and_looks.sql`, the check-out cart;
+   `20261120000007_flight_numbers.sql`, flight numbers and the flight timer;
+   `20261120000008_item_passport.sql`, the item passport; and
+   `20261120000009_history_people_alerts.sql`, the item's full history, the People and
+   Alerts pages and the administrator's home), run only the new files, in name order;
+   earlier ones are never edited, and your data stays as it is (7 numbers your existing
+   flights in the order they were flown). The SQL editor may warn about row level security: choose
+   **Run without RLS**, since the file keeps RLS on.
 3. **Apply the auth settings**: `supabase config push`, or set them by hand.
    - Authentication: turn off "Allow new users to sign up", set the minimum password
      length to 12 with lower, upper, digits and symbols, and turn on "Secure password change".
@@ -78,6 +86,34 @@ Expo's build tools and Jest on the developer's machine, and it is not part of th
    select * from ims.link_accounts();   -- links everyone whose email matches
    ```
    `ims.unlink_account('email')` stops someone's access at once.
+
+### Trying it out with test data (proof of concept)
+
+`supabase/poc/poc_test_data.sql` fills an empty project with a small, realistic set:
+three sites, four people, 25 items (two kits), 120 GCP banners, two open projects and
+two finished ones with numbered flights, a defect found and fixed, firmware, battery
+checks and a calibration (so the charts and history have something to show). Some
+items are set up to show the checks working: a drone without insurance, a swollen
+battery, a receiver whose calibration has expired, a pilot whose licence expires soon.
+The comments at the top of the file list everything.
+
+1. After the migrations, open **SQL Editor > New query**, paste the whole file, press
+   **Run**. The last result is a summary (3 sites, 4 people, 25 items, 4 projects ...).
+   Running it twice is harmless. If an older version of the test data is loaded, run
+   `poc_remove_all_data.sql` first, then this file, to get the history.
+2. **Authentication > Users > Add user > Create new user** for each test email
+   (`admin@example.com`, `ravi@example.com`, `sunil@example.com`, `anita@example.com`):
+   any password of 12+ characters, and tick **Auto Confirm User** (these addresses
+   cannot receive mail, so do not use Invite).
+3. In the SQL editor: `select * from ims.link_accounts();` (every row should say `linked`).
+4. On the phone, sign in as `ravi@example.com`: project PRJ-KJR-2611 is waiting. Check out
+   KIT-DRN-01 and KIT-GNS-01 (ready); add DRN-0003, BAT-0005 or GNS-0003 to see them refused.
+   Scan `IMS:DRN-0001` for its full history, and sign in as `admin@example.com` for the
+   overview, People and Alerts.
+
+Before real use, `supabase/poc/poc_remove_all_data.sql` deletes **all** IMS data (not
+only the test data; reference data and settings stay) and cannot be undone. Delete the
+test sign-in accounts under Authentication > Users as well.
 
 Never put the **service_role / secret key** in the app, in `.env` files or in chat. The
 app needs only the project URL and the **anon / publishable** key.

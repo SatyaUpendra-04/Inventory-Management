@@ -25,6 +25,7 @@ from ims.domain.stock.ledger import position
 from ims.ui.app_services import Services
 from ims.ui.models.dict_list import DictListModel
 from ims.ui.tasks import TaskQueue
+from ims.ui.viewmodels.cart import TILES, cart_rows, kit_card, shop_items
 from ims.ui.viewmodels.equipment import SERVICEABILITY
 from ims.ui.viewmodels.forms import describe_error, optional_date, text
 from ims.ui.viewmodels.projects import DEPLOYMENT_STATE, licence_text
@@ -65,6 +66,7 @@ class DeploymentsViewModel(QObject):
     changed = Signal()
     choicesChanged = Signal()  # noqa: N815
     readinessChanged = Signal()  # noqa: N815
+    swapped = Signal()
     detailChanged = Signal()  # noqa: N815
     saved = Signal(str)
 
@@ -292,8 +294,19 @@ class DeploymentsViewModel(QObject):
                 for s in self._sv.sites.list_sites(actor)
                 if stock and stock.on_hand_at(s.id) > 0
             ]
+            by_id = {x.asset.id: x for x in summaries}
+            kit_cards = [kit_card(o, by_id) for o in self._sv.kits.list_kits(actor)]
+            shop = shop_items(summaries)
+            counts = {key: sum(1 for i in shop if i["tile"] == key) for key, _, _ in TILES}
+            counts["kits"] = len(kit_cards)
             return {
                 "projects": projects,
+                "shop": shop,
+                "kitCards": kit_cards,
+                "tiles": [
+                    {"key": k, "label": label, "icon": icon, "count": counts[k]}
+                    for k, label, icon in TILES
+                ],
                 "kits": kits,
                 "equipment": equipment,
                 "bookable": bookable,
@@ -324,6 +337,7 @@ class DeploymentsViewModel(QObject):
         """Runs the readiness check for the checkout sheet; the newest request wins."""
         fields = values.copy()
         actor = self._session.actor()
+        kit_cards = list(self._choices.get("kitCards", []))
         self._check_serial += 1
         serial = self._check_serial
 
@@ -331,24 +345,58 @@ class DeploymentsViewModel(QObject):
             try:
                 draft = self._draft(fields)
             except RuleViolation as exc:
-                return {"blockers": list(exc.problems), "warnings": [], "items": 0, "ready": False}
+                problems = list(exc.problems)
+                return {"blockers": problems, "warnings": [], "items": 0, "ready": False,
+                        "cart": [], "otherBlockers": problems, "otherWarnings": [],
+                        "problems": len(problems)}  # fmt: skip
             day = optional_date(fields, "deployedOn")
             project = _id(fields.get("projectId"))
             report = self._sv.deployments.readiness(
                 actor, day=day, project_id=ProjectId(project) if project else None, **draft
             )
+            chosen = {str(k) for k in draft["kit_ids"]}
+            kit_of = {m: (k["value"], k["code"]) for k in kit_cards if k["value"] in chosen
+                      for m in k["memberIds"]}  # fmt: skip
+            summaries = {x.asset.id: x for x in self._sv.registry.summaries(actor)}
+            rows, other_blockers, other_warnings = cart_rows(
+                report.asset_ids, summaries, kit_of,
+                report.readiness.blockers, report.readiness.warnings,
+            )  # fmt: skip
             return {
                 "blockers": list(report.readiness.blockers),
                 "warnings": list(report.readiness.warnings),
                 "items": len(report.asset_ids),
                 "gcpAvailable": report.gcp_available,
                 "ready": report.readiness.ok,
+                "cart": rows,
+                "otherBlockers": other_blockers,
+                "otherWarnings": other_warnings,
+                "problems": sum(1 for r in rows if r["tone"] == "danger") + len(other_blockers),
             }
 
         def done(result: dict[str, Any]) -> None:
             if serial == self._check_serial:
                 self._readiness = result
                 self.readinessChanged.emit()
+
+        self._tasks.submit(work, done, self._fail)
+
+    @Slot(str, str, str)
+    def swapInKit(self, kit_id: str, old_asset: str, new_asset: str) -> None:  # noqa: N802
+        """Takes a problem item out of its kit and puts a ready one of the same kind in;
+        the choices reload so the cart shows the kit as it now is."""
+        ctx = self._session.context
+
+        def work() -> None:
+            kit = KitId(uuid.UUID(kit_id))
+            version = self._sv.kits.get(self._session.actor(), kit).kit.version
+            self._sv.kits.remove_member(ctx(), kit, version, AssetId(uuid.UUID(old_asset)))
+            version = self._sv.kits.get(self._session.actor(), kit).kit.version
+            self._sv.kits.add_member(ctx(), kit, version, AssetId(uuid.UUID(new_asset)))
+
+        def done(_: Any) -> None:
+            self.loadChoices()
+            self.swapped.emit()
 
         self._tasks.submit(work, done, self._fail)
 

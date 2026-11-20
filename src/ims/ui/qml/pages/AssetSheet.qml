@@ -60,6 +60,70 @@ Sheet {
         spacing: Theme.space.md
         visible: sheet.loaded
 
+        // ------------------------------------------------------------ passport
+        // One sentence that says whether it can be used (and why not), and how far it is
+        // toward its next check: the same passport the phone shows after a scan.
+        Rectangle {
+            id: passport
+            readonly property var h: sheet.d.headline || ({ tone: "neutral", text: "" })
+            readonly property color fg: h.tone === "danger" ? Theme.colors.dangerText
+                                      : h.tone === "warning" ? Theme.colors.warningText
+                                      : h.tone === "success" ? Theme.colors.successText
+                                      : h.tone === "info" ? Theme.colors.accentText : Theme.colors.text
+            width: parent.width
+            height: passportBody.implicitHeight + Theme.space.md * 2
+            radius: Theme.radius.lg
+            color: h.tone === "danger" ? Theme.colors.dangerBg : h.tone === "warning" ? Theme.colors.warningBg
+                   : h.tone === "success" ? Theme.colors.successBg : h.tone === "info" ? Theme.colors.accentSubtle : Theme.colors.element
+            border.width: 1
+            border.color: h.tone === "danger" ? Theme.colors.dangerBorder : h.tone === "warning" ? Theme.colors.warningBorder
+                          : h.tone === "success" ? Theme.colors.successBorder : h.tone === "info" ? Theme.colors.accentBorder : Theme.colors.divider
+            Behavior on color { ColorAnimation { duration: Theme.motion.standard } }
+            Row {
+                id: passportBody
+                x: Theme.space.md
+                y: Theme.space.md
+                width: parent.width - Theme.space.md * 2
+                spacing: Theme.space.md
+                Rectangle {
+                    width: 52; height: 52; radius: Theme.radius.md
+                    color: Theme.colors.surfaceRaised
+                    anchors.verticalCenter: parent.verticalCenter
+                    Icon { anchors.centerIn: parent; name: sheet.d.icon || "box"; size: 28; color: Theme.colors.accentText }
+                }
+                Column {
+                    width: parent.width - 52 - parent.spacing
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theme.space.xs
+                    Txt { width: parent.width; text: passport.h.text; variant: "headline"; color: passport.fg; wrapMode: Text.WordWrap }
+                    Column {
+                        visible: !!sheet.d.nextCheck
+                        width: parent.width
+                        spacing: 4
+                        readonly property var c: sheet.d.nextCheck || ({ share: 0, tone: "success" })
+                        Row {
+                            width: parent.width
+                            Txt { width: parent.width - checkValue.width; text: parent.parent.c.label || ""; variant: "caption" }
+                            Txt { id: checkValue; text: parent.parent.c.value || ""; variant: "caption"; font.weight: Theme.type.semibold
+                                  color: parent.parent.c.tone === "danger" ? Theme.colors.dangerText
+                                       : parent.parent.c.tone === "warning" ? Theme.colors.warningText : Theme.colors.successText }
+                        }
+                        Rectangle {
+                            width: parent.width; height: 8; radius: 4
+                            color: Theme.colors.surfaceRaised
+                            Rectangle {
+                                height: parent.height; radius: 4
+                                width: parent.width * Math.max(0.02, Math.min(1, parent.parent.c.share))
+                                color: parent.parent.c.tone === "danger" ? Theme.colors.dangerSolid
+                                     : parent.parent.c.tone === "warning" ? Theme.colors.warningSolid : Theme.colors.successSolid
+                                Behavior on width { NumberAnimation { duration: Theme.motion.standard; easing.type: Easing.OutCubic } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // ------------------------------------------------------------ condition
         Flow {
             width: parent.width

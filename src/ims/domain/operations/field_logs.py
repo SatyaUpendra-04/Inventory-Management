@@ -9,7 +9,7 @@ A log is never edited. A mistake is voided, which reverses its usage entries exa
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from datetime import date
+from datetime import date, datetime, time
 from decimal import Decimal
 from enum import StrEnum
 
@@ -53,13 +53,33 @@ class _FieldLog(VersionedRecord):
         return self.voided_at is not None
 
 
+def flight_hours(took_off_at: time, landed_at: time) -> Decimal:
+    """Flight time from the take-off and landing clock times, to the minute, in hours."""
+    day = date(2000, 1, 1)
+    minutes = int((datetime.combine(day, landed_at) - datetime.combine(day, took_off_at))
+                  .total_seconds() // 60)  # fmt: skip
+    if minutes <= 0:
+        raise RuleViolation("The landing time must be after the take-off time.")
+    return (Decimal(minutes) / 60).quantize(Decimal("0.01"))
+
+
+def next_flight_no(flights: Iterable[Sortie]) -> int:
+    """Flights are numbered per project, 1, 2, 3 ... A cancelled log keeps its number, so a
+    number is never used twice."""
+    return max((f.flight_no for f in flights), default=0) + 1
+
+
 class Sortie(_FieldLog):
     """One flight."""
 
     id: SortieId
+    flight_no: int = Field(default=0, ge=0, le=9999)  # per project; 0 only for very old logs
+    mission: str = Field(default="", max_length=80)  # e.g. "North pit, block A"
     drone_id: AssetId
     pilot_id: UserId
     flown_on: date
+    took_off_at: time | None = None
+    landed_at: time | None = None
     landings: int = Field(default=1, ge=0, le=100)
     cycles: int = Field(default=1, ge=0, le=100)
     ppk_base_id: AssetId | None = None
@@ -75,6 +95,11 @@ class Sortie(_FieldLog):
             problems.append("each battery once per flight")
         if self.drone_id in {*self.battery_ids, *self.media_ids}:
             problems.append("the drone cannot also be a battery or data card")
+        if (self.took_off_at is None) != (self.landed_at is None):
+            problems.append("give both the take-off and the landing time, or neither")
+        elif (self.took_off_at is not None and self.landed_at is not None
+              and self.landed_at <= self.took_off_at):  # fmt: skip
+            problems.append("the landing time must be after the take-off time")
         if problems:
             raise ValueError("; ".join(problems))
         return self

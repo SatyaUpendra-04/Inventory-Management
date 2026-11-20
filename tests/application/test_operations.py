@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -491,6 +491,29 @@ class TestReadiness:
         assert report.asset_ids == [fleet.base, fleet.tripod]
         assert report.readiness.ok and report.readiness.warnings == ["KIT-DGPS-01 is incomplete."]
 
+    def test_a_kit_as_a_packing_checklist_shows_parts_fitted_to_its_drone(
+        self, app: App, fleet: Fleet
+    ) -> None:
+        app.kits.install_default_templates(app.ctx(app.admin))
+        templates = app.kits.templates(app.actor(app.admin))
+        template = next(t for t in templates if t.name == "Drone kit")
+        kit = app.kits.create(
+            app.ctx(app.admin), code="drn-01", name="Mapping 1", template_id=template.id
+        )
+        for asset in (fleet.drone, fleet.bat1, fleet.tripod):
+            stored = app.storage.kits.get(kit)
+            assert stored is not None
+            app.kits.add_member(app.ctx(app.admin), kit, stored.version, asset)
+        packing = app.kits.packing(app.actor(app.pilot), kit)
+        drone_line = packing.lines[0]
+        assert drone_line.item_type_id == TYPES["DRONE_AIRFRAME"].id
+        assert drone_line.members == (fleet.drone,) and drone_line.missing == 0
+        batteries = next(x for x in packing.lines if x.item_type_id == TYPES["DRONE_BATTERY"].id)
+        assert batteries.members == (fleet.bat1,) and batteries.missing == batteries.needed - 1
+        assert packing.lines[-1].is_extra and packing.lines[-1].members == (fleet.tripod,)
+        assert [p.id for p in packing.fitted[fleet.drone]] == [fleet.motor]
+        assert packing.installed == {fleet.motor}
+
 
 # ---------------------------------------------------------------------- compensation
 
@@ -602,6 +625,35 @@ class TestFieldLogRules:
         with pytest.raises(NotFound):
             fly(deployment_id=fleet.project)
 
+    def test_flights_are_numbered_per_project_and_timed_from_the_clock(
+        self, app: App, fleet: Fleet
+    ) -> None:
+        deployment = deploy(app, fleet, gcp_quantity=0)
+        base = {"deployment_id": deployment, "drone_id": fleet.drone, "pilot_id": app.pilot.id,
+                "flown_on": TODAY}  # fmt: skip
+        first = app.logs.log_sortie(app.ctx(app.pilot), **base, hours=Decimal("0.5"))
+        second = app.logs.log_sortie(
+            app.ctx(app.pilot), **base, mission="  North pit, block A ",
+            took_off_at=time(10, 5), landed_at=time(10, 38),
+        )  # fmt: skip
+        logged = {s.id: s for s in app.storage.sorties.for_project(fleet.project)}
+        assert logged[first].flight_no == 1 and logged[first].took_off_at is None
+        flight = logged[second]
+        assert (flight.flight_no, flight.mission, flight.hours) == (2, "North pit, block A",
+                                                                    Decimal("0.55"))  # fmt: skip
+        # a cancelled log keeps its number: the next flight is 3, never 2 again
+        app.logs.void_sortie(app.ctx(app.admin), second, flight.version, "Wrong drone")
+        third = app.logs.log_sortie(app.ctx(app.pilot), **base, hours=Decimal("0.25"))
+        stored = app.storage.sorties.get(third)
+        assert stored is not None and stored.flight_no == 3
+        for values, message in (
+            ({"took_off_at": time(11, 0), "landed_at": time(10, 0)}, "after the take-off"),
+            ({"took_off_at": time(11, 0)}, "flight time, or the take-off and landing"),
+            ({}, "flight time, or the take-off and landing"),
+        ):
+            with pytest.raises(RuleViolation, match=message):
+                app.logs.log_sortie(app.ctx(app.pilot), **base, **values)
+
     def test_survey_rules(self, app: App, fleet: Fleet) -> None:
         deployment = deploy(app, fleet, gcp_quantity=0)
 
@@ -660,3 +712,37 @@ class TestMyWork:
         assert work.flight_hours == Decimal("0.75")
         assert app.projects.my_work(app.actor(app.admin))[other].flights == 0
         assert fleet.project not in app.projects.my_work(app.actor(app.admin))
+
+
+# ---------------------------------------------------------------------- the check-out cart
+
+
+def test_cart_puts_each_problem_on_its_item_and_offers_a_ready_swap(app: App, fleet: Fleet) -> None:
+    from ims.ui.viewmodels.cart import by_tag, cart_rows, shop_items
+
+    summaries = {s.asset.id: s for s in app.registry.summaries(app.actor(app.admin))}
+    tagged, other = by_tag([
+        "BAT-0001 (Drone flight battery) is grounded.",
+        "DRN-0001: Third-party insurance missing",
+        "DRN-0001: fitted motor MOT-0001: overdue",
+        "KIT-DGPS-01 is incomplete.",
+        "Choose the crew.",
+    ])  # fmt: skip
+    assert tagged["BAT-0001"] == ["Grounded"]
+    assert tagged["DRN-0001"] == ["Third-party insurance missing", "Fitted motor MOT-0001: overdue"]
+    assert other == ["KIT-DGPS-01 is incomplete.", "Choose the crew."]
+
+    rows, blockers, warnings = cart_rows(
+        [fleet.bat1, fleet.sd], summaries, {}, ["BAT-0001 (Drone flight battery) is grounded."],
+        ["SDC-0001: worth a look", "A warning for everyone"],
+    )  # fmt: skip
+    battery, card = rows
+    assert battery["tone"] == "danger" and battery["note"] == "Grounded"
+    assert battery["swap"] == {"assetId": str(fleet.bat2), "tag": "BAT-0002"}
+    assert card["tone"] == "warning" and card["swap"] is None
+    assert blockers == [] and warnings == ["A warning for everyone"]
+
+    shop = {i["tag"]: i for i in shop_items(summaries.values())}
+    assert shop["DRN-0001"]["tile"] == "drone" and shop["BAT-0001"]["tile"] == "battery"
+    assert shop["GNS-0001"]["tile"] == "gnss" and shop["TRP-0001"]["tile"] == "field"
+    assert "MOT-0001" not in shop  # fitted parts go with their drone

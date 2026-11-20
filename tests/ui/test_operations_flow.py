@@ -161,6 +161,12 @@ def test_project_cycle_through_the_screens(ui: UiContext, world: World) -> None:
     settle(ui)
     readiness = ui.deployments.property("readiness")
     assert not readiness["ready"] and any("DGCA" in b for b in readiness["blockers"])
+    # the cart: every item listed once with its look; crew problems stay general
+    assert {r["assetId"] for r in readiness["cart"]} == set(world.equipment)
+    assert all(r["icon"] and r["tone"] for r in readiness["cart"])
+    assert any("DGCA" in b for b in readiness["otherBlockers"]) and readiness["problems"] >= 1
+    assert {t["key"] for t in choices["tiles"]} == {"kits", "drone", "battery", "gnss", "field"}
+    assert {i["assetId"] for i in choices["shop"]} >= set(world.equipment)
     draft["crewIds"] = [world.pilot, world.surveyor]
     ui.deployments.check({**draft, "gcpQuantity": "lots"})
     settle(ui)
@@ -196,6 +202,29 @@ def test_project_cycle_through_the_screens(ui: UiContext, world: World) -> None:
     ui.projects.logSortie(flight)
     settle(ui)
     ui.projects.logSortie({**flight, "minutes": "30", "ppkBaseId": world.base, "batteryIds": []})
+    settle(ui)
+    # the next flight starts from the last one's setup; timed from the clock
+    detail = ui.projects.property("detail")
+    preset = detail["nextFlight"]
+    assert preset["after"] == "F-02" and preset["ppkBaseId"] == world.base
+    assert preset["droneId"] == world.drone and preset["batteryIds"] == []
+    ui.projects.logSortie({**flight, "tookOffAt": "10:05", "minutes": ""})
+    settle(ui)
+    assert "both the take-off and the landing" in ui.projects.property("error")
+    ui.projects.logSortie({**flight, "minutes": "", "mission": "North pit A",
+                           "tookOffAt": "1005", "landedAt": "10.40"})  # fmt: skip
+    settle(ui)
+    assert ui.projects.property("error") == ""
+    detail = ui.projects.property("detail")
+    (day,) = detail["flightDays"]
+    assert [f["flightNo"] for f in day["flights"]] == ["F-01", "F-02", "F-03"]
+    third = day["flights"][2]
+    dash = chr(0x2013)
+    assert third["mission"] == "North pit A" and third["clock"] == f"10:05 {dash} 10:40"
+    assert third["time"] == "35 min"
+    assert day["summary"] == "3 flights · 1 h 50 min"
+    assert detail["nextFlight"]["mission"] == "North pit A"  # the site carries over
+    ui.projects.voidSortie(third["sortieId"], third["version"], "Practice run")
     settle(ui)
     ui.projects.logSession({"deploymentId": out["deploymentId"], "surveyorId": world.surveyor,
                             "surveyedOn": "2026-11-08", "mode": "ppk", "baseId": world.base,

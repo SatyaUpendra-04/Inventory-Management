@@ -137,6 +137,12 @@ def test_asset_sheet_actions(ui: UiContext, tmp_path: Path) -> None:
     settle(ui, 300)
     detail = dict(ui.equipment.property("detail"))
 
+    # The passport: no papers yet, so it cannot go out; a drone icon; the 50 h check bar.
+    missing = "Cannot go out: UIN (Digital Sky) missing"
+    assert detail["headline"] == {"tone": "danger", "text": missing}
+    assert detail["icon"] == "drone" and detail["nextCheck"]["value"].startswith("0 of ")
+    assert detail["nextCheck"]["tone"] == "success"
+
     # Drones can hold UIN and insurance; a battery cannot.
     assert "uin" in [k["value"] for k in detail["documentKinds"]]
     assert "uin" not in [k["value"] for k in open_asset(ui, battery["assetId"])["documentKinds"]]
@@ -166,6 +172,7 @@ def test_asset_sheet_actions(ui: UiContext, tmp_path: Path) -> None:
     assert {d["reference"] for d in detail["documents"]} == {"UA-123", "POL-9"}
     assert next(d for d in detail["documents"] if d["reference"] == "UA-123")["hasFile"]
     assert detail["problems"] == []
+    assert detail["headline"] == {"tone": "success", "text": "Ready to fly"}
     insurance = next(d for d in detail["documents"] if d["reference"] == "POL-9")
     ui.equipment.removeDocument(insurance["documentId"], insurance["version"])
     settle(ui)
@@ -247,12 +254,20 @@ def test_kits(ui: UiContext) -> None:
     sheet(ui, "KitSheet").show(kit["kitId"])  # type: ignore[attr-defined]
     settle(ui, 300)
     detail = dict(ui.kits.property("detail"))
-    assert {c["value"] for c in detail["candidates"]} == {drone["assetId"], battery["assetId"]}
+    lines = {line["title"]: line for line in detail["lines"]}
+    # each slot offers only free items of its own kind
+    assert [c["value"] for c in lines["Drone airframe"]["candidates"]] == [drone["assetId"]]
+    assert [c["value"] for c in lines["Drone flight battery"]["candidates"]] == [battery["assetId"]]
+    assert detail["packed"] == 0 and detail["wanted"] == sum(x["needed"] for x in detail["lines"])
     ui.kits.addMember(kit["kitId"], detail["version"], drone["assetId"])
     settle(ui)
     detail = dict(ui.kits.property("detail"))
-    assert [m["tag"] for m in detail["members"]] == ["DRN-0001"]
-    assert not any("Drone airframe" in line for line in detail["missing"])
+    lines = {line["title"]: line for line in detail["lines"]}
+    airframe = lines["Drone airframe"]
+    assert [i["tag"] for i in airframe["items"]] == ["DRN-0001"] and airframe["missing"] == 0
+    assert airframe["items"][0]["icon"] == "drone" and detail["packed"] == 1
+    # no UIN or insurance yet: the checklist shows it as a problem on the item itself
+    assert airframe["items"][0]["tone"] == "danger" and detail["problems"] == 1
     assert open_asset(ui, drone["assetId"])["kitCode"] == "KIT-DRONE-01"
 
     # The same asset cannot go in a second kit.
@@ -269,7 +284,7 @@ def test_kits(ui: UiContext) -> None:
     ui.kits.removeMember(kit["kitId"], detail["version"], drone["assetId"])
     settle(ui)
     detail = dict(ui.kits.property("detail"))
-    assert detail["members"] == []
+    assert all(not line["items"] for line in detail["lines"]) and detail["packed"] == 0
     ui.kits.breakUp(kit["kitId"], detail["version"])
     settle(ui)
     assert ui.kits.property("count") == 1

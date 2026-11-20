@@ -475,6 +475,27 @@ class EquipmentViewModel(QObject):
             )
             detail = self._detail_dict(overview, permissions, loose)
             detail["maintenance"] = maintenance
+            # looks imports this module, so it is imported here
+            from ims.ui.viewmodels.looks import CATEGORY_ICONS, headline, next_check
+
+            # the passport: one sentence, and how far it is toward its next check
+            last = overview.history[-1] if overview.history else None
+            project = (
+                next((x.code for x in self._sv.projects.list_projects(actor)
+                      if x.id == last.project_id), None)
+                if last is not None and last.project_id else None
+            )  # fmt: skip
+            tone, text = headline(
+                status=overview.status, category=overview.item_type.category,
+                grounding=maintenance["grounding"], problems=overview.problems,
+                last_reason=last.reason if last else "", project_code=project,
+                site_code=overview.home_site.code if overview.home_site else None,
+            )  # fmt: skip
+            detail["headline"] = {"tone": tone, "text": text}
+            detail["icon"] = CATEGORY_ICONS.get(overview.item_type.category, "box")
+            detail["nextCheck"] = next_check(
+                self._sv.maintenance.asset_due(actor, AssetId(uuid.UUID(asset_id)))
+            )
             detail["calibrations"] = self._calibrations(actor, AssetId(uuid.UUID(asset_id)))
             return detail
 

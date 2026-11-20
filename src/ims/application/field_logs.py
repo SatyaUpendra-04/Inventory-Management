@@ -8,7 +8,7 @@ refused part-way, the entries already written are reversed and nothing is logged
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from datetime import date
+from datetime import date, time
 from decimal import Decimal
 from typing import Any
 
@@ -36,6 +36,8 @@ from ims.domain.operations.field_logs import (
     UsagePlan,
     check_session,
     check_sortie,
+    flight_hours,
+    next_flight_no,
     session_usage,
     sortie_usage,
 )
@@ -67,7 +69,7 @@ class FieldLogService:
         drone_id: AssetId,
         pilot_id: UserId,
         flown_on: date,
-        hours: Decimal,
+        hours: Decimal | None = None,
         landings: int = 1,
         cycles: int = 1,
         battery_ids: Sequence[AssetId] = (),
@@ -75,19 +77,33 @@ class FieldLogService:
         media_ids: Sequence[AssetId] = (),
         notes: str = "",
         images: int = 0,
+        mission: str = "",
+        took_off_at: time | None = None,
+        landed_at: time | None = None,
     ) -> SortieId:
+        """Logs a flight. Give the flight time, or the take-off and landing times (the
+        phone's flight timer does) and the time is worked out; the flight gets the
+        project's next number."""
         actor = ctx.require_actor()
         actor.require(Permission.USAGE_RECORD)
         sortie_id = SortieId(ctx.derive("sortie"))
+        if took_off_at is not None and landed_at is not None:
+            hours = flight_hours(took_off_at, landed_at)
+        if hours is None:
+            raise RuleViolation("Enter the flight time, or the take-off and landing times.")
+        flight_time = hours
 
         def execute() -> Outcome:
             done = self._s.sorties.get(sortie_id)
             if done is not None:
                 return Outcome("sortie", str(sortie_id), None, done.model_dump(mode="json"))
             deployment = self._deployment(deployment_id)
+            number = next_flight_no(self._s.sorties.for_project(deployment.project_id))
             draft = Sortie.build(
                 id=sortie_id, project_id=deployment.project_id, deployment_id=deployment_id,
-                drone_id=drone_id, pilot_id=pilot_id, flown_on=flown_on, hours=hours,
+                flight_no=number, mission=mission.strip(), took_off_at=took_off_at,
+                landed_at=landed_at,
+                drone_id=drone_id, pilot_id=pilot_id, flown_on=flown_on, hours=flight_time,
                 landings=landings, cycles=cycles, battery_ids=tuple(battery_ids),
                 ppk_base_id=ppk_base_id, media_ids=tuple(media_ids), notes=notes, images=images,
                 recorded_at=self._clock.now(), recorded_by=actor.user_id,

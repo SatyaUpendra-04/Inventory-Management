@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Callable
-from datetime import date
+from datetime import date, time
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
 
@@ -111,6 +111,25 @@ def minutes_to_hours(raw: str) -> Decimal:
     if minutes <= 0:
         raise RuleViolation("Enter the time in minutes, e.g. 45.")
     return (minutes / 60).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
+def clock_time(raw: Any, label: str) -> time | None:
+    """'10:05', '10.05', '1005' or '9:5' -> 10:05; empty -> None."""
+    value = str(raw or "").strip().replace(".", ":")
+    if not value:
+        return None
+    if ":" not in value and value.isdigit() and len(value) in (3, 4):
+        value = f"{value[:-2]}:{value[-2:]}"
+    try:
+        hours, minutes = (int(x) for x in value.split(":"))
+        return time(hours, minutes)
+    except ValueError as exc:
+        raise RuleViolation(f"{label}: write the time like 10:05.") from exc
+
+
+def flight_label(flight_no: int) -> str:
+    """The flight's name in every list: F-03 (old logs without a number: 'Flight')."""
+    return f"F-{flight_no:02d}" if flight_no else "Flight"
 
 
 def _decimal(raw: str, label: str) -> Decimal | None:
@@ -575,6 +594,11 @@ class ProjectsViewModel(QObject):
                 "sortieId": str(s.id),
                 "version": s.version,
                 "when": f"{s.flown_on:%d %b %Y}",
+                "flightNo": flight_label(s.flight_no),
+                "mission": s.mission,
+                "clock": f"{s.took_off_at:%H:%M}{_DASH}{s.landed_at:%H:%M}"
+                if s.took_off_at and s.landed_at
+                else "",
                 "drone": tag(s.drone_id),
                 "pilot": name(s.pilot_id),
                 "time": hours_text(s.hours),
@@ -585,8 +609,48 @@ class ProjectsViewModel(QObject):
                 "void": s.is_void,
                 "voidReason": s.void_reason,
             }
-            for s in reversed(o.sorties)
+            for s in sorted(o.sorties, key=lambda s: (s.flown_on, s.flight_no), reverse=True)
         ]
+        flight_days: list[dict[str, Any]] = []
+        for row, flight in zip(
+            sorties,
+            sorted(o.sorties, key=lambda s: (s.flown_on, s.flight_no), reverse=True),
+            strict=True,
+        ):
+            if not flight_days or flight_days[-1]["when"] != row["when"]:
+                flight_days.append({"when": row["when"], "flights": [], "hours": Decimal(0)})
+            day = flight_days[-1]
+            day["flights"].insert(0, row)  # earliest first within the day
+            if not flight.is_void:
+                day["hours"] += flight.hours
+        for day in flight_days:
+            count = sum(1 for f in day["flights"] if not f["void"])
+            day["summary"] = (f"{count} flight{'s' if count != 1 else ''} · "
+                              f"{hours_text(day.pop('hours'))}")  # fmt: skip
+        loggable_ids = {
+            d.id
+            for d in o.deployments
+            if d.state in {DeploymentState.OUT, DeploymentState.RETURNED}
+        }
+        last = next(
+            (s for s in sorted(o.sorties, key=lambda s: (s.flown_on, s.flight_no), reverse=True)
+             if not s.is_void and s.deployment_id in loggable_ids),
+            None,
+        )  # fmt: skip
+        next_flight = (
+            {
+                "deploymentId": str(last.deployment_id),
+                "droneId": str(last.drone_id),
+                "pilotId": str(last.pilot_id),
+                "batteryIds": [str(b) for b in last.battery_ids],
+                "mediaIds": [str(m) for m in last.media_ids],
+                "ppkBaseId": str(last.ppk_base_id) if last.ppk_base_id else "",
+                "mission": last.mission,
+                "after": flight_label(last.flight_no),
+            }
+            if last
+            else None
+        )
         sessions = [
             {
                 "sessionId": str(v.id),
@@ -653,6 +717,8 @@ class ProjectsViewModel(QObject):
                 if d.state in {DeploymentState.OUT, DeploymentState.RETURNED}
             ],
             "sorties": sorties,
+            "flightDays": flight_days,
+            "nextFlight": next_flight,
             "sessions": sessions,
             "reservations": [
                 {
@@ -683,13 +749,18 @@ class ProjectsViewModel(QObject):
                 raise RuleViolation("Choose the deployment, the drone and the pilot.")
             flown_on = optional_date(fields, "flownOn") or self._sv.clock.today()
             base = _id(fields.get("ppkBaseId"))
+            took_off = clock_time(fields.get("tookOffAt"), "Take-off")
+            landed = clock_time(fields.get("landedAt"), "Landing")
+            timed = took_off is not None and landed is not None
+            if (took_off is None) != (landed is None):
+                raise RuleViolation("Enter both the take-off and the landing time.")
             self._sv.logs.log_sortie(
                 self._session.context(),
                 deployment_id=DeploymentId(deployment),
                 drone_id=AssetId(drone),
                 pilot_id=UserId(pilot),
                 flown_on=flown_on,
-                hours=minutes_to_hours(text(fields, "minutes")),
+                hours=None if timed else minutes_to_hours(text(fields, "minutes")),
                 landings=_int(fields.get("landings"), "Landings", 1),
                 cycles=_int(fields.get("cycles"), "Cycles", 1),
                 battery_ids=[AssetId(b) for b in _ids(fields.get("batteryIds"))],
@@ -697,6 +768,9 @@ class ProjectsViewModel(QObject):
                 media_ids=[AssetId(m) for m in _ids(fields.get("mediaIds"))],
                 notes=text(fields, "notes"),
                 images=_int(fields.get("images"), "Images"),
+                mission=text(fields, "mission"),
+                took_off_at=took_off,
+                landed_at=landed,
             )
 
         self._run(work, "Flight logged")

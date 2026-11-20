@@ -43,6 +43,8 @@ from ims.domain.kits import (
     TemplateLine,
     check_member,
     completeness,
+    packed_count,
+    packing_list,
 )
 
 T = {t.code: t for t in DEFAULT_CATALOGUE}
@@ -215,6 +217,28 @@ class TestKits:
         extra = AssetId(uuid7())
         result = completeness(template, {**members, extra: T["LAPTOP"].id})
         assert result.complete and result.extra == {T["LAPTOP"].id: 1}
+
+    def test_packing_list_follows_the_template_then_extras(self) -> None:
+        template = next(t for t in DEFAULT_TEMPLATES if t.name == "DGPS set")
+        receiver, tripod, laptop = (AssetId(uuid7()) for _ in range(3))
+        lines = packing_list(template, [(laptop, T["LAPTOP"].id), (receiver, T["GNSS_RECEIVER"].id),
+                                        (tripod, T["TRIPOD"].id)])  # fmt: skip
+        assert [line.item_type_id for line in lines[: len(template.lines)]] == [
+            line.item_type_id for line in template.lines
+        ]
+        first = lines[0]
+        assert first.item_type_id == T["GNSS_RECEIVER"].id and first.members == (receiver,)
+        assert first.needed == 2 and first.missing == 1 and not first.is_extra
+        assert lines[-1].is_extra and lines[-1].members == (laptop,)
+        wanted = sum(line.quantity for line in template.lines) + 1
+        assert packed_count(lines) == (3, wanted)
+        assert packing_list(None, [(laptop, T["LAPTOP"].id)])[0].is_extra
+        # more than the template asks for: the rest are spares, and the line is full
+        six = [(AssetId(uuid7()), T["GNSS_BATTERY"].id) for _ in range(6)]
+        batteries = next(x for x in packing_list(template, six) if x.members)
+        assert (batteries.needed, batteries.missing, batteries.spare) == (4, 0, 2)
+        assert packed_count(packing_list(template, six))[0] == 4
+        assert packed_count([]) == (0, 0)
 
     def test_members(self) -> None:
         check_member(T["TRIPOD"], None)

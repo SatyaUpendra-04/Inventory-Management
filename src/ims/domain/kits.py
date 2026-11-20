@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import uuid
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from pydantic import Field, field_validator, model_validator
@@ -139,3 +139,50 @@ DEFAULT_TEMPLATES: tuple[KitTemplate, ...] = (
         notes="Base and rover receivers with their accessories.",
     ),
 )  # fmt: skip
+
+
+@dataclass(frozen=True, slots=True)
+class PackingLine:
+    """One row of a kit's packing checklist: a kind of equipment, how many the template
+    asks for (0 for an extra the template does not list) and the members of that kind."""
+
+    item_type_id: ItemTypeId
+    needed: int
+    members: tuple[AssetId, ...]
+
+    @property
+    def missing(self) -> int:
+        return max(self.needed - len(self.members), 0)
+
+    @property
+    def spare(self) -> int:
+        """Members beyond what the template asks for (e.g. 6 batteries where 4 are needed)."""
+        return max(len(self.members) - self.needed, 0) if self.needed else 0
+
+    @property
+    def is_extra(self) -> bool:
+        return self.needed == 0
+
+
+def packing_list(
+    template: KitTemplate | None, members: Sequence[tuple[AssetId, ItemTypeId]]
+) -> list[PackingLine]:
+    """The template's lines in its own order, each with its members, then any extras
+    grouped by kind in the order they were added."""
+    by_type: dict[ItemTypeId, list[AssetId]] = {}
+    for asset_id, type_id in members:
+        by_type.setdefault(type_id, []).append(asset_id)
+    lines = [
+        PackingLine(line.item_type_id, line.quantity, tuple(by_type.pop(line.item_type_id, [])))
+        for line in (template.lines if template else ())
+    ]
+    lines += [PackingLine(t, 0, tuple(ids)) for t, ids in by_type.items()]
+    return lines
+
+
+def packed_count(lines: Sequence[PackingLine]) -> tuple[int, int]:
+    """(packed, wanted) for the progress bar: extras count as packed and wanted."""
+    packed = sum(min(len(line.members), line.needed) if line.needed else len(line.members)
+                 for line in lines)  # fmt: skip
+    wanted = sum(line.needed or len(line.members) for line in lines)
+    return packed, wanted

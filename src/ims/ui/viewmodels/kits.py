@@ -11,10 +11,12 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 from ims.application.kits import KitOverview
 from ims.domain.assets.status import Serviceability
 from ims.domain.common.ids import AssetId, KitId, KitTemplateId, LocationId
+from ims.domain.kits import packed_count
 from ims.ui.app_services import Services
 from ims.ui.models.dict_list import DictListModel
 from ims.ui.tasks import TaskQueue
 from ims.ui.viewmodels.forms import describe_error, text
+from ims.ui.viewmodels.looks import CATEGORY_ICONS, item_look, item_row
 from ims.ui.viewmodels.session import SessionViewModel
 
 _ROLES = (
@@ -146,22 +148,52 @@ class KitsViewModel(QObject):
 
     @Slot(str)
     def openKit(self, kit_id: str) -> None:  # noqa: N802
+        """The kit as a packing checklist: one row per kind the template asks for (with
+        how many are packed), the items in it, and only matching items to add."""
         self._detail_id = KitId(uuid.UUID(kit_id))
         actor = self._session.actor()
 
         def work() -> dict[str, Any]:
-            overview = self._sv.kits.get(actor, KitId(uuid.UUID(kit_id)))
+            packing = self._sv.kits.packing(actor, KitId(uuid.UUID(kit_id)))
+            overview = packing.overview
             kind, label = self._status(overview)
-            names = self._names or {t.id: t.name for t in self._sv.catalogue.list_item_types(actor)}
-            members = {m.id for m in overview.members}
-            candidates = [
-                {"value": str(s.asset.id), "label": f"{s.asset.asset_tag} · {s.item_type.name}"}
-                for s in self._sv.registry.summaries(actor)
-                if s.asset.id not in members
-                and s.kit_code is None
-                and s.status.serviceability is not Serviceability.RETIRED
-            ]
-            missing = overview.completeness.missing if overview.completeness else {}
+            types = {t.id: t for t in self._sv.catalogue.list_item_types(actor)}
+            summaries = {s.asset.id: s for s in self._sv.registry.summaries(actor)}
+            free: dict[Any, list[dict[str, str]]] = {}
+            for s in summaries.values():
+                # parts fitted to a drone travel with it, so they are never added on their own
+                usable = s.status.serviceability is not Serviceability.RETIRED
+                if s.kit_code is None and usable and s.asset.id not in packing.installed:
+                    label = f"{s.asset.asset_tag} · {item_look(s)[1]}"
+                    free.setdefault(s.item_type.id, []).append(
+                        {"value": str(s.asset.id), "label": label}
+                    )
+
+            def item(asset_id: Any) -> dict[str, Any]:
+                row = item_row(summaries[asset_id])
+                row["fitted"] = [p.asset_tag for p in packing.fitted.get(asset_id, [])]
+                return row
+
+            lines: list[dict[str, Any]] = []
+            problems = 0
+            for line in packing.lines:
+                item_type = types.get(line.item_type_id)
+                lines.append({
+                    "typeId": str(line.item_type_id),
+                    "title": item_type.name if item_type else "?",
+                    "icon": CATEGORY_ICONS.get(item_type.category, "box") if item_type else "box",
+                    "needed": line.needed,
+                    "count": len(line.members),
+                    "missing": line.missing,
+                    "spare": line.spare,
+                    "extra": line.is_extra,
+                    "items": (items := [item(a) for a in line.members if a in summaries]),
+                    "candidates": free.get(line.item_type_id, []),
+                })  # fmt: skip
+                problems += sum(1 for i in items if i["tone"] == "danger")
+            packed, wanted = packed_count(packing.lines)
+            in_kit = {line.item_type_id for line in packing.lines}
+            extras = [c for t, cands in free.items() if t not in in_kit for c in cands]
             return {
                 "kitId": str(overview.kit.id),
                 "version": overview.kit.version,
@@ -170,16 +202,11 @@ class KitsViewModel(QObject):
                 "templateName": overview.template.name if overview.template else "",
                 "statusKind": kind,
                 "statusLabel": label,
-                "members": [
-                    {
-                        "assetId": str(m.id),
-                        "tag": m.asset_tag,
-                        "itemType": names.get(m.item_type_id, ""),
-                    }
-                    for m in overview.members
-                ],
-                "missing": [f"{n} x {names.get(t, '?')}" for t, n in missing.items()],
-                "candidates": candidates,
+                "lines": lines,
+                "packed": packed,
+                "wanted": wanted,
+                "problems": problems,
+                "extraCandidates": sorted(extras, key=lambda c: c["label"]),
             }
 
         def done(detail: dict[str, Any]) -> None:

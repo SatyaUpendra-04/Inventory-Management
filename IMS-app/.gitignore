@@ -4,6 +4,9 @@ node_modules/
 dist/
 web-build/
 coverage/
+dist-apk/
+*.apk
+*.aab
 
 # Generated native projects (Expo Continuous Native Generation) - never edit or commit
 android/

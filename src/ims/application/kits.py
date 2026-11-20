@@ -6,8 +6,10 @@ from dataclasses import dataclass
 from typing import Any
 
 from ims.application.context import Actor, CommandContext
+from ims.application.deployments import fitted_parts
 from ims.application.runner import CommandRunner, Outcome, add_once, update_once
 from ims.domain.assets.asset import Asset
+from ims.domain.assets.configuration import current_placement
 from ims.domain.common.errors import ConflictError, NotFound, RuleViolation
 from ims.domain.common.ids import AssetId, ItemTypeId, KitId, KitTemplateId, LocationId
 from ims.domain.identity.roles import Permission
@@ -16,8 +18,10 @@ from ims.domain.kits import (
     Completeness,
     Kit,
     KitTemplate,
+    PackingLine,
     check_member,
     completeness,
+    packing_list,
 )
 from ims.ports.clock import Clock
 from ims.ports.repository import Storage
@@ -31,6 +35,16 @@ class KitOverview:
     template: KitTemplate | None
     members: list[Asset]
     completeness: Completeness | None
+
+
+@dataclass(frozen=True, slots=True)
+class KitPacking:
+    """A kit as a packing checklist, with the parts fitted to each drone in it."""
+
+    overview: KitOverview
+    lines: list[PackingLine]
+    fitted: dict[AssetId, list[Asset]]
+    installed: frozenset[AssetId]  # parts fitted to any drone: they travel with it
 
 
 def _snapshot(kit: Kit) -> dict[str, Any]:
@@ -72,6 +86,24 @@ class KitService:
     def get(self, actor: Actor, kit_id: KitId) -> KitOverview:
         actor.require(Permission.ASSET_VIEW)
         return self._overview(self._require(kit_id))
+
+    def packing(self, actor: Actor, kit_id: KitId) -> KitPacking:
+        overview = self.get(actor, kit_id)
+        lines = packing_list(overview.template, [(a.id, a.item_type_id) for a in overview.members])
+        fitted: dict[AssetId, list[Asset]] = {}
+        for member in overview.members:
+            found = (self._s.assets.get(i) for i in fitted_parts(self._s, member.id))
+            parts = [p for p in found if p is not None]
+            if parts:
+                fitted[member.id] = parts
+        components = {t.id for t in self._s.item_types.list() if t.is_component}
+        installed = frozenset(
+            a.id
+            for a in self._s.assets.list()
+            if a.item_type_id in components
+            and current_placement(self._s.configuration.for_component(a.id)) is not None
+        )
+        return KitPacking(overview, lines, fitted, installed)
 
     def create(
         self,

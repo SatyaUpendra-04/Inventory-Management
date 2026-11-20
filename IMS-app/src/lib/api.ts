@@ -6,6 +6,11 @@ import { randomUUID } from 'expo-crypto';
 
 import { supabase } from './supabase';
 import type {
+  Alerts,
+  AssetHistory,
+  FleetSummary,
+  PeopleOverview,
+  PersonDetail,
   AssetDetail,
   CheckoutOptions,
   DeploymentDetail,
@@ -88,6 +93,11 @@ export const api = {
   deployment: (id: string) => call<DeploymentDetail>('deployment_detail', { p_deployment_id: id }),
   assetById: (id: string) => call<AssetDetail>('asset_detail', { p_asset_id: id }),
   assetByLabel: (code: string) => call<AssetDetail>('asset_detail', { p_code: code }),
+  assetHistory: (id: string) => call<AssetHistory>('asset_history', { p_asset_id: id }),
+  people: () => call<PeopleOverview>('people_overview'),
+  person: (id: string) => call<PersonDetail>('person_detail', { p_user_id: id }),
+  alerts: () => call<Alerts>('alerts'),
+  fleet: () => call<FleetSummary>('fleet_summary'),
 
   // ------------------------------------------------------------- actions (each with a command id)
 
@@ -117,7 +127,7 @@ export const api = {
       p_returned_on: a.returnedOn,
     }),
   logFlight: (commandId: string, a: FlightRequest) =>
-    call<{ sortieId: string }>('log_flight', {
+    call<{ sortieId: string; flightNo: number }>('log_flight', {
       p_command_id: commandId,
       p_deployment_id: a.deploymentId,
       p_drone_id: a.droneId,
@@ -131,6 +141,9 @@ export const api = {
       p_media_ids: a.mediaIds,
       p_ppk_base_id: a.ppkBaseId,
       p_notes: a.notes,
+      p_mission: a.mission,
+      p_took_off_at: a.tookOffAt,
+      p_landed_at: a.landedAt,
     }),
   logSurvey: (commandId: string, a: SurveyRequest) =>
     call<{ sessionId: string }>('log_survey', {
@@ -186,7 +199,11 @@ export type FlightRequest = {
   droneId: string;
   pilotId: string;
   flownOn: string;
-  hours: string;
+  /** Minutes typed in, as hours; null when the take-off and landing times are given. */
+  hours: string | null;
+  mission: string;
+  tookOffAt: string | null;
+  landedAt: string | null;
   landings: number;
   cycles: number;
   images: number;

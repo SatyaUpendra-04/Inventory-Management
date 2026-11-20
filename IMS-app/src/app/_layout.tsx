@@ -47,7 +47,12 @@ function Navigator() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: p.surface },
+        animation: 'ios_from_right',
+        animationDuration: 280,
+        gestureEnabled: true,
+        headerStyle: { backgroundColor: p.background },
+        headerShadowVisible: false,
+        headerTitleStyle: { fontWeight: '800' },
         headerTintColor: p.text,
         contentStyle: { backgroundColor: p.background },
         headerBackButtonDisplayMode: 'minimal',
@@ -61,8 +66,9 @@ function Navigator() {
         <Stack.Screen name="deployment/[id]/flight" options={{ title: 'Log flight' }} />
         <Stack.Screen name="deployment/[id]/survey" options={{ title: 'Log survey' }} />
         <Stack.Screen name="asset/[id]/index" options={{ title: 'Equipment' }} />
-        <Stack.Screen name="asset/[id]/defect" options={{ title: 'Report a defect' }} />
-        <Stack.Screen name="asset/[id]/battery-check" options={{ title: 'Battery check' }} />
+        <Stack.Screen name="person/[id]" options={{ title: 'Person' }} />
+        <Stack.Screen name="asset/[id]/defect" options={{ title: 'Report a defect', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="asset/[id]/battery-check" options={{ title: 'Battery check', animation: 'slide_from_bottom' }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />

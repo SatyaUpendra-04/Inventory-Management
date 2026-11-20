@@ -1,10 +1,12 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { useAuth } from '../../auth/AuthProvider';
 import { ApiError } from '../../lib/api';
 import { dateText } from '../../lib/format';
 import { passwordProblems } from '../../lib/password';
-import { Body, Button, Card, Field, Notice, Pill, Screen, Section, Title } from '../../ui/components';
+import { Avatar, IconDot, Row } from '../../ui/blocks';
+import { Body, Button, Card, Field, Notice, Pill, Screen, Section } from '../../ui/components';
 
 const ROLE = { admin: 'Administrator', pilot: 'Pilot', surveyor: 'Surveyor' } as const;
 
@@ -35,7 +37,9 @@ export default function Profile() {
 
   return (
     <Screen>
-      <Title sub={`${ROLE[me.role]} · ${me.employeeId}`}>{me.fullName}</Title>
+      <Row leading={<Avatar name={me.fullName} size={52} />} title={me.fullName} detail={`${ROLE[me.role]} · ${me.employeeId}`} />
+      <Row title="Your work" detail="Hours per month, projects, recent flights and surveys" leading={<IconDot name="chart-bar" />}
+           onPress={() => router.push({ pathname: '/person/[id]', params: { id: me.id } })} />
       <Card>
         <Body muted small>Email</Body>
         <Body>{me.email}</Body>
