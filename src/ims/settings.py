@@ -45,6 +45,8 @@ class Settings(BaseModel):
     db_port: int = 5432
     db_project_ref: str = ""
     db_name: str = "postgres"
+    # Where new versions are announced (an HTTPS link to latest.json); empty: no checks.
+    update_url: str = ""
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None, file: Path | None = None) -> Settings:
@@ -67,7 +69,7 @@ class Settings(BaseModel):
         stored = {
             "backend": self.backend.value, "db_host": self.db_host,
             "db_port": self.db_port, "db_project_ref": self.db_project_ref,
-            "db_name": self.db_name,
+            "db_name": self.db_name, "update_url": self.update_url,
         }  # fmt: skip
         file.write_text(json.dumps(stored, indent=2), encoding="utf-8")
 

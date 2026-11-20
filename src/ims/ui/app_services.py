@@ -24,6 +24,7 @@ from ims.application.stock import StockService
 from ims.application.users import UserService
 from ims.ports.backup import DataLocation
 from ims.ports.clock import Clock
+from ims.ports.updates import UpdateSource
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,3 +49,4 @@ class Services:
     equipment_import: EquipmentImportService
     clock: Clock
     data: DataLocation | None = None  # the shared database's backups; None on a local file
+    updates: UpdateSource | None = None  # where new versions are announced; None: no checks

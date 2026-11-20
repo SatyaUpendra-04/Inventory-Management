@@ -39,6 +39,7 @@ from ims.ui.viewmodels.shell import ShellViewModel
 from ims.ui.viewmodels.sites import SitesViewModel
 from ims.ui.viewmodels.stock import StockViewModel
 from ims.ui.viewmodels.toasts import ToastService
+from ims.ui.viewmodels.updates import UpdatesViewModel
 
 QML_DIR = Path(__file__).resolve().parent / "qml"
 MAIN_QML = QML_DIR / "Main.qml"
@@ -69,6 +70,7 @@ class UiContext:
     search: SearchViewModel
     sample_table: SortableModel
     data: DataViewModel
+    updates: UpdatesViewModel
 
 
 def create_engine(
@@ -116,6 +118,7 @@ def create_engine(
     importer.saved.connect(lambda _message: alerts.refreshSoon())
     help_model = HelpViewModel(session, parent=engine)
     data = DataViewModel(session, services.data, tasks, engine)
+    updates = UpdatesViewModel(services.updates, version, tasks, engine)
     data.backedUp.connect(lambda message: toasts.show("success", message, ""))
     search = SearchViewModel(session, services, tasks, shell, help_model, engine)
     sample_table = SortableModel(SampleEquipmentModel(engine), engine)
@@ -162,6 +165,7 @@ def create_engine(
         "Reports": reports,
         "Help": help_model,
         "Data": data,
+        "Updates": updates,
         "Importer": importer,
         "Search": search,
         "SampleTable": sample_table,
@@ -206,6 +210,7 @@ def create_engine(
         search,
         sample_table,
         data,
+        updates,
     )
 
 

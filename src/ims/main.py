@@ -6,6 +6,7 @@ This is the only module allowed to import from ``ims.adapters`` (enforced by imp
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -29,6 +30,7 @@ from ims.adapters.postgres.files import PostgresFileStore
 from ims.adapters.sqlite import DB_FILE_NAME, open_sqlite_storage
 from ims.adapters.sqlite.repositories import SqliteCredentialStore
 from ims.adapters.system_clock import SystemClock
+from ims.adapters.updates import JsonUpdateSource
 from ims.application.accounts import AccountService
 from ims.application.alerts import AlertService
 from ims.application.assets import AssetService
@@ -123,7 +125,13 @@ def _services(
 
 
 def _say(text: str) -> None:
-    sys.stdout.write(text + chr(10))
+    """Prints a command's result; the installed app has no console, so it shows a box."""
+    if sys.stdout is not None:
+        sys.stdout.write(text + chr(10))
+    elif sys.platform == "win32":
+        import ctypes  # Windows only
+
+        ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, 0x40)
 
 
 def command_line(args: Sequence[str]) -> int | None:
@@ -202,6 +210,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if settings.backend is Backend.SUPABASE
         else build_services(settings.data_dir)
     )
+    if settings.update_url:
+        services = dataclasses.replace(services, updates=JsonUpdateSource(settings.update_url))
     ui = create_engine(
         QSettings(APP_ID, APP_NAME),
         services,
@@ -218,6 +228,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         shutdown_logging()
         return 1
 
+    ui.updates.check()  # in the background; Settings > About shows the result
     exit_code = app.exec()
     ui.tasks.wait_until_idle()  # let queued saves finish before the database closes
     close_backend()

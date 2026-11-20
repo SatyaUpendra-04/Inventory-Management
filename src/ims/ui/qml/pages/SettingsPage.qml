@@ -288,6 +288,19 @@ Flickable {
                 spacing: 4
                 SectionHeader { width: parent.width; title: qsTr("About") }
                 Txt { text: qsTr("Inventory Management %1 · %2").arg(AppVersion).arg(AppEnvironment); muted: true }
+                Txt { text: Updates.status; visible: Updates.status !== ""; muted: !Updates.available; color: Updates.available ? Theme.colors.accentText : Theme.colors.textMuted }
+                Txt { text: Updates.notes; visible: Updates.available && Updates.notes !== ""; muted: true; variant: "caption"; width: parent.width; wrapMode: Text.WordWrap }
+                Row {
+                    spacing: Theme.space.sm
+                    visible: Updates.enabled
+                    AppButton {
+                        visible: Updates.available
+                        variant: "primary"
+                        text: qsTr("Download version %1").arg(Updates.latest)
+                        onClicked: Qt.openUrlExternally(Updates.url)
+                    }
+                    AppButton { text: qsTr("Check for updates"); onClicked: Updates.check() }
+                }
                 Txt { text: qsTr("Keyboard: F1 help for this page · Ctrl+K search · Ctrl+, Settings · Ctrl+Shift+L light and dark · F11 full screen"); muted: true; variant: "caption" }
             }
         }
