@@ -9,6 +9,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 import psycopg
@@ -16,7 +17,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 
-from ims.adapters.files import LocalFileStore
+from ims.adapters.files import LocalFileStore, MemoryFileStore
 from ims.adapters.local_auth import LocalAuthProvider, fast_hasher
 from ims.adapters.postgres import (
     ConnectionSettings,
@@ -30,13 +31,19 @@ from ims.adapters.postgres.files import PostgresFileStore
 from ims.adapters.sqlite import open_sqlite_storage
 from ims.adapters.sqlite.repositories import SqliteCredentialStore
 from ims.application.accounts import AccountService, SignInStatus
+from ims.application.alerts import AlertService
+from ims.application.assets import AssetService
 from ims.application.context import Actor, CommandContext
+from ims.application.equipment_import import EquipmentImportService, rows_from_grid
+from ims.application.registry import RegistryService
+from ims.application.reports import ReportService
 from ims.application.runner import CommandRunner
 from ims.application.sites import SiteService
 from ims.application.users import UserService
 from ims.domain.common.ids import new_command_id
 from ims.domain.files import FileKind
 from ims.domain.identity.roles import Role
+from ims.ui.imports import read_grid
 from tests.fakes import FixedClock, make_user
 from tests.postgres_support import pg_url, server_url, sqlalchemy_url  # noqa: F401
 
@@ -232,3 +239,91 @@ def test_files_are_shared_between_pcs_and_kept_in_backups(
         owner.dispose()
         with psycopg.connect(plain, autocommit=True) as conn:
             conn.execute(f"drop database if exists {fresh} with (force)")
+
+
+def test_the_excel_import_works_on_the_shared_database(desk: Desk) -> None:
+    """The real trial workbook (121 items with usage, papers and calibration) imports."""
+    result = desk.accounts.sign_in(desk.admin, "a-long-password-1")
+    assert result.user is not None
+    actor = Actor.from_user(result.user)
+    storage = open_postgres_storage(desk.session)
+    clock = FixedClock()
+    runner = CommandRunner(storage, clock)
+    assets = AssetService(storage, runner, clock)
+    registry = RegistryService(storage, runner, clock, MemoryFileStore())
+    importer = EquipmentImportService(storage, assets, registry)
+    workbook = Path(__file__).resolve().parents[2] / "docs/templates/equipment-trial-data.xlsx"
+    plan = importer.check(actor, rows_from_grid(read_grid(workbook)))
+    problems = [(r.line, r.problems) for r in plan.rows if not r.ready]
+    assert not problems, problems[:5]
+    done = importer.run(lambda: CommandContext(new_command_id(), actor), plan)
+    assert (len(done.imported), len(done.failed)) == (121, 0)
+
+    drone = storage.assets.find_by_tag("DRN-0901")
+    assert drone is not None and drone.serial_number == "1581F5FHD23A1"
+    hours = sum(e.amount for e in storage.usage.for_asset(drone.id) if e.meter.value == "hours")
+    assert str(hours) in {"48.25", "48.2500"}
+    papers = {d.kind.value for d in storage.documents.for_asset(drone.id)}
+    assert {"uin", "insurance"} <= papers
+    # importing the same workbook again finds every tag already taken: nothing doubles
+    again = importer.check(actor, rows_from_grid(read_grid(workbook)))
+    assert not any(r.ready for r in again.rows)
+
+
+def test_the_presentation_data_reads_cleanly_on_the_desktop(pg_url: str, tmp_path) -> None:  # noqa: F811
+    """Every demo record passes the desktop's own data rules, and its screens compute."""
+    demo = Path(__file__).resolve().parents[2] / "IMS-app/supabase/demo/demo_presentation_data.sql"
+    remove = Path(__file__).resolve().parents[2] / "IMS-app/supabase/poc/poc_remove_all_data.sql"
+    with psycopg.connect(pg_url, autocommit=True) as conn:
+        conn.execute("update ims.app_settings set test_clock = false")
+        cur = conn.execute(demo.read_text(encoding="utf-8"))
+        while cur.nextset():
+            pass
+    url = make_url(sqlalchemy_url(pg_url)).set(username=None, password=None)
+    session = PostgresSession(ConnectionSettings(host="localhost", require_ssl=False),
+                              engine_url=url.render_as_string(hide_password=False))  # fmt: skip
+    try:
+        storage = open_postgres_storage(session)
+        clock = FixedClock(datetime.now(UTC))
+        runner = CommandRunner(storage, clock)
+        users = UserService(storage, runner, clock)
+        accounts = AccountService(
+            storage, PostgresAuth(session), LocalFileStore(tmp_path), users, runner, clock
+        )
+        result = accounts.sign_in("priya", "Demo-Field-2026!")
+        assert result.status is SignInStatus.OK and result.user is not None
+        actor = Actor.from_user(result.user)
+
+        # every table through the desktop's models (a bad row would fail validation here)
+        assert len(storage.users.list(include_deleted=True)) == 11
+        assets = storage.assets.list(include_deleted=True)
+        assert len(assets) >= 65
+        assert len(storage.sites.list()) == 6 and len(storage.kits.list()) == 4
+        assert len(storage.projects.list()) == 6 and len(storage.deployments.list()) == 4
+        assert len(storage.sorties.list()) == 21 and len(storage.survey_sessions.list()) == 6
+        assert len(storage.reservations.list()) == 2 and len(storage.defects.list()) == 4
+        assert len(storage.work_orders.list()) == 2
+        for ledger in ("status_events", "usage", "completions", "battery_checks", "calibrations"):
+            assert getattr(storage, ledger).by_asset(), ledger
+        for asset in assets:
+            storage.documents.for_asset(asset.id)
+            storage.firmware.for_asset(asset.id)
+            storage.bookings.for_asset(asset.id)
+            storage.configuration.for_component(asset.id)
+
+        # and the screens built on them
+        alerts = AlertService(storage, clock).alerts(actor)
+        assert any(a.category == "battery" for a in alerts)
+        assert any("DRN-0003" in a.title for a in alerts)
+        reports = ReportService(storage, clock)
+        board = reports.dashboard(actor)
+        assert board.grounded >= 2 and board.out >= 10
+        assert reports.predictions(actor)
+        year = reports.current_year()
+        assert reports.pilot_stats(actor, year) and reports.project_stats(actor, year)
+        summaries = RegistryService(storage, runner, clock, MemoryFileStore()).summaries(actor)
+        assert {s.asset.asset_tag for s in summaries} >= {"DRN-0001", "GNS-0005", "BAT-0010"}
+    finally:
+        session.close()
+        with psycopg.connect(pg_url, autocommit=True) as conn:
+            conn.execute(remove.read_text(encoding="utf-8"))  # drops the demo's desktop logins too

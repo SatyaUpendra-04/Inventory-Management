@@ -43,7 +43,8 @@ def test_connect_remembers_the_shared_database_and_use_local_goes_back(
     assert main_module.main(["connect", "--host", host, "--project-ref", "abcd"]) == 0
     stored = json.loads(file.read_text(encoding="utf-8"))
     assert stored == {"backend": "supabase", "db_host": host, "db_port": 5432,
-                      "db_project_ref": "abcd", "db_name": "postgres", "update_url": ""}  # fmt: skip
+                      "db_project_ref": "abcd", "db_name": "postgres",
+                      "update_url": ""}  # fmt: skip
     assert "password" not in file.read_text(encoding="utf-8")
     assert "Supabase project abcd" in capsys.readouterr().out
     assert main_module.main(["use-local"]) == 0

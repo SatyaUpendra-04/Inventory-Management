@@ -90,6 +90,12 @@ Expo's build tools and Jest on the developer's machine, and it is not part of th
    ```
    `ims.unlink_account('email')` stops someone's access at once.
 
+### Presentation data
+
+`supabase/demo/demo_presentation_data.sql` loads a full demo company (11 people who can
+all sign in, ~70 items, live and finished projects). Step-by-step guide, sign-ins and a
+walk-through: [supabase/demo/DEMO_DATA.md](supabase/demo/DEMO_DATA.md).
+
 ### Trying it out with test data (proof of concept)
 
 `supabase/poc/poc_test_data.sql` fills an empty project with a small, realistic set:

@@ -300,9 +300,16 @@ select ims.remove_desktop_login('priya');                   -- remove
 
 ### 5.4 Test data
 
-`supabase/poc/poc_test_data.sql` loads a small realistic set (sites, four people, 25 items,
-kits, projects with history). `poc_remove_all_data.sql` removes **all** IMS data (asks for
-confirmation; keeps reference data). Use the remove script before go-live.
+* `supabase/demo/demo_presentation_data.sql` — the **presentation data**: 11 people (all
+  with phone sign-ins and the demo password; Priya and Arjun with desktop logins), 6 sites,
+  ~70 items, 4 kits, 6 projects with four months of flights, defects in every state, a live
+  check-out and reservations. How to load it and a demo walk-through:
+  `supabase/demo/DEMO_DATA.md`. Tested by `supabase/tests/test_demo_data.py` and, through
+  the desktop's own models, `tests/integration/test_postgres_storage.py`.
+* `supabase/poc/poc_test_data.sql` — the smaller original test set.
+* `supabase/poc/poc_remove_all_data.sql` — removes **all** IMS data, the linked phone
+  sign-ins and every desktop login (asks for confirmation; keeps reference data). Use it
+  before loading demo data and before go-live.
 
 ### 5.5 Phone sign-ins
 
