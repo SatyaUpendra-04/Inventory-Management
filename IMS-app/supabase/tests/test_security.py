@@ -53,7 +53,7 @@ class TestNothingButTheApi:
             "select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace "
             "where n.nspname in ('public', 'ims') and has_function_privilege('anon', p.oid, 'execute')"
         )
-        assert granted == []
+        assert granted == [("keep_alive",)]  # only the keep-alive ping (it answers 'ok')
 
     def test_exactly_the_api_is_callable_when_signed_in(self, db: Db) -> None:
         callable_ = {

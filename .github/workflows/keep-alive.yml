@@ -1,0 +1,41 @@
+name: Keep the database awake
+
+# The free Supabase plan pauses a project after 7 days without use; then nobody can sign
+# in until it is restored by hand. This job calls the database every 3 days so that
+# never happens. If the call fails, the run fails and GitHub emails the repository owner.
+#
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_URL       https://<project-ref>.supabase.co
+#   SUPABASE_ANON_KEY  the public anon / publishable key (never the service_role key)
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"   # 03:17 UTC every third day
+  workflow_dispatch:          # "Run workflow" button, to test it
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::The SUPABASE_URL and SUPABASE_ANON_KEY secrets are not set"; exit 1
+          fi
+          for attempt in 1 2 3; do
+            body=$(curl -sS -m 30 -w '\n%{http_code}' -X POST "$SUPABASE_URL/rest/v1/rpc/keep_alive" \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Content-Type: application/json" -d '{}') || true
+            code=$(echo "$body" | tail -n1)
+            echo "attempt $attempt: HTTP $code $(echo "$body" | head -n1)"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::The database did not answer. If the project is paused, restore it in the Supabase dashboard."
+          exit 1
