@@ -76,6 +76,7 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
+      QT_QPA_PLATFORM: offscreen
       IMS_TEST_PG_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v7
@@ -84,6 +85,10 @@ jobs:
           enable-cache: true
       - name: Install Python and dependencies (exactly as locked)
         run: uv sync --locked
+      - name: Libraries Qt needs (the Linux runner has no desktop)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
       - name: Storage contract and sign-in tests on PostgreSQL
         run: uv run pytest tests/contract tests/integration/test_postgres_storage.py
 
@@ -119,8 +124,15 @@ jobs:
         run: npx expo lint
       - name: Tests
         run: npx jest --ci
+      # Expo's version list is online and changes whenever Expo publishes, so comparing with
+      # it would fail builds whose code did not change. It is a warning here; the health
+      # check itself (everything else) must pass.
       - name: Expo health check
+        env:
+          EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK: "1"
         run: npx expo-doctor
+      - name: Newer Expo package versions (warning only)
+        run: npx expo install --check || echo "::warning::Expo suggests newer package versions; update them in a planned release and test on a phone"
       - name: Android bundle builds
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co

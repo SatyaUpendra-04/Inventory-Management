@@ -13,6 +13,7 @@
     "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.8",
+    "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-linking": "~58.0.17",
     "expo-local-authentication": "~58.0.3",
@@ -37,6 +38,11 @@
     "jest-expo": "~58.0.15",
     "react-test-renderer": "^19.3.0",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    }
   },
   "scripts": {
     "start": "expo start",
