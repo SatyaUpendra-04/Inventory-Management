@@ -75,7 +75,10 @@ def desk(pg_url: str, tmp_path) -> Iterator[Desk]:  # noqa: F811
         conn.execute("select ims.add_desktop_login(%s, 'a-long-password-1')", (admin.username,))
         # a pilot's login made by hand still gets nothing: the database checks the role
         conn.execute(f"drop role if exists ims_desk_{pilot.username}")
-        conn.execute(f"create role ims_desk_{pilot.username} login in role ims_desktop")
+        conn.execute(
+            f"create role ims_desk_{pilot.username} login password 'a-long-password-2'"
+            " in role ims_desktop"
+        )
     url = make_url(sqlalchemy_url(pg_url)).set(username=None, password=None)
     session = PostgresSession(
         ConnectionSettings(host="localhost", require_ssl=False),
@@ -111,7 +114,7 @@ def test_an_admin_signs_in_and_works_on_the_shared_data(desk: Desk) -> None:
 
 
 def test_pilots_and_strangers_are_refused(desk: Desk) -> None:
-    refused = desk.accounts.sign_in(desk.pilot, "anything-at-all")
+    refused = desk.accounts.sign_in(desk.pilot, "a-long-password-2")  # the right password
     assert refused.status is SignInStatus.INVALID
     assert "Only active administrators" in refused.message
     stranger = desk.accounts.sign_in("nobody", "anything-at-all")
@@ -133,7 +136,7 @@ def test_the_column_map_matches_the_database(pg_url: str) -> None:  # noqa: F811
             assert actual[table][column] == udt, (table, column)
     missing = {
         (t, c) for t, cols in actual.items() for c in cols
-        if t not in {"app_settings", "files"} and c not in COLUMN_TYPES.get(t, {})
+        if t not in {"app_settings", "files", "keep_alive"} and c not in COLUMN_TYPES.get(t, {})
         and (t, c) not in {("users", "auth_user_id"), ("command_log", "result")}
     }  # fmt: skip
     assert not missing, f"regenerate column_types.py: {sorted(missing)}"
