@@ -578,7 +578,7 @@ own: follow Expo's upgrade guide for that version, then rebuild and test on a ph
 | `syntax error at or near …` on a correct script | Something was selected: the editor ran only the selection. Click at the end, Run again |
 | Changed a desktop password, still refused for a minute | The connection pooler caches; wait a minute |
 | Session pooler not visible under *Connect* | *Connect → Direct → (method) Session pooler* |
-| Nobody can sign in (desktop or phone) after a week or more unused; `<ref>.supabase.co` "could not be resolved" | The free plan **paused** the project. Dashboard → the project → **Restore project** (data is kept for 90 days). The *Keep the database awake* workflow (`.github/workflows/keep-alive.yml`, calls `public.keep_alive()` every 3 days) prevents it; it needs the repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` and migration 13. If a run fails, GitHub emails the owner. GitHub stops scheduled jobs in a repository with no commits for 60 days: re-enable it under *Actions* when warned |
+| Nobody can sign in (desktop or phone) after a week or more unused; `<ref>.supabase.co` "could not be resolved" | The free plan **paused** the project. Dashboard → the project → **Restore project** (data is kept for 90 days). The *Keep the database awake* workflow (`.github/workflows/keep-alive.yml`, calls `public.keep_alive()` several times, every 6 hours) makes this less likely, but Supabase does not publish how much activity is enough: only a paid plan is never paused. It needs the repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` and migrations 13 and 14. If a run fails, GitHub emails the owner. GitHub stops scheduled jobs in a repository with no commits for 60 days: re-enable it under *Actions* when warned |
 
 ---
 

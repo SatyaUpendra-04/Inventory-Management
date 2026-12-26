@@ -1,8 +1,10 @@
 name: Keep the database awake
 
-# The free Supabase plan pauses a project after 7 days without use; then nobody can sign
-# in until it is restored by hand. This job calls the database every 3 days so that
-# never happens. If the call fails, the run fails and GitHub emails the repository owner.
+# The free Supabase plan pauses a project that had little activity for 7 days; then nobody
+# can sign in until it is restored by hand. This job makes several real database calls,
+# four times a day. (One call every 3 days was not enough: paused again in December 2026.)
+# Supabase does not publish how much activity is enough, so this lowers the risk but is no
+# guarantee; only a paid plan is. If a run fails, GitHub emails the repository owner.
 #
 # Needs two repository secrets (Settings -> Secrets and variables -> Actions):
 #   SUPABASE_URL       https://<project-ref>.supabase.co
@@ -10,7 +12,7 @@ name: Keep the database awake
 
 on:
   schedule:
-    - cron: "17 3 */3 * *"   # 03:17 UTC every third day
+    - cron: "17 */6 * * *"   # every 6 hours
   workflow_dispatch:          # "Run workflow" button, to test it
 
 permissions:
@@ -29,13 +31,14 @@ jobs:
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
             echo "::error::The SUPABASE_URL and SUPABASE_ANON_KEY secrets are not set"; exit 1
           fi
-          for attempt in 1 2 3; do
+          good=0
+          for attempt in 1 2 3 4 5 6 7 8; do
             body=$(curl -sS -m 30 -w '\n%{http_code}' -X POST "$SUPABASE_URL/rest/v1/rpc/keep_alive" \
               -H "apikey: $SUPABASE_ANON_KEY" -H "Content-Type: application/json" -d '{}') || true
             code=$(echo "$body" | tail -n1)
             echo "attempt $attempt: HTTP $code $(echo "$body" | head -n1)"
-            if [ "$code" = "200" ]; then exit 0; fi
-            sleep 20
+            if [ "$code" = "200" ]; then good=$((good + 1)); sleep 2; else sleep 15; fi
+            if [ "$good" -ge 5 ]; then exit 0; fi
           done
           echo "::error::The database did not answer. If the project is paused, restore it in the Supabase dashboard."
           exit 1
